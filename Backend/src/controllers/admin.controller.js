@@ -26,7 +26,7 @@ export function getAnalyticsFilters(query) {
   const filters = {};
   for (const [parameter, operator] of [["from", "$gte"], ["to", "$lte"]]) {
     const value = query[parameter];
-    if (value === undefined) continue;
+    if (value === undefined || value === null || value === "") continue;
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       return { error: `${parameter} must use YYYY-MM-DD format.` };
     }

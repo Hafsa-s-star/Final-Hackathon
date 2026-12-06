@@ -1403,9 +1403,12 @@ function AdminPage({ labels }) {
 
   useEffect(() => {
     let active = true
+    const activeFilters = Object.fromEntries(
+      Object.entries(filters).filter(([, value]) => value !== ''),
+    )
     Promise.all([
-      api.get('/admin/analytics', { params: filters }),
-      api.get('/admin/bookings', { params: { ...filters, page: bookingPage, limit: 10 } }),
+      api.get('/admin/analytics', { params: activeFilters }),
+      api.get('/admin/bookings', { params: { ...activeFilters, page: bookingPage, limit: 10 } }),
       api.get('/admin/applications/pending'),
     ]).then(([overviewResult, bookingResult, providerResult]) => {
       if (!active) return

@@ -1,21 +1,8 @@
 import axios from 'axios'
-
-function normalizeApiBase(value) {
-  const withoutTrailingSlashes = value.trim().replace(/\/+$/, '')
-  const withoutApiSuffix = withoutTrailingSlashes.replace(/(?:\/api)+$/i, '')
-  return `${withoutApiSuffix}/api`
-}
+import { resolveApiBase } from './api-base'
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
-const configuredLocalApi = /^(?:https?:\/\/)?(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(configuredApiUrl || '')
-if (import.meta.env.PROD && configuredLocalApi) {
-  console.warn('VITE_API_URL points to localhost in production; using the same-origin /api proxy instead.')
-}
-const apiBase = normalizeApiBase(
-  configuredApiUrl && !configuredLocalApi
-    ? configuredApiUrl
-    : import.meta.env.PROD ? '/api' : 'http://localhost:3000',
-)
+const apiBase = resolveApiBase(configuredApiUrl, import.meta.env.PROD)
 
 const api = axios.create({
   baseURL: apiBase,
