@@ -1,9 +1,53 @@
 {
-  "generatedAt": "2026-12-06T10:04:31.113Z",
+  "generatedAt": "2026-12-06T10:32:56.268Z",
   "source": "data\\source\\Sahulat_Data_Pack",
-  "status": "validated-dry-run",
-  "mode": "no database connection or writes performed",
+  "status": "completed",
+  "mode": "insert-only; existing dataset and application records are not updated",
   "datasets": {
+    "customers": {
+      "inserted": 1200,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "services": {
+      "inserted": 17,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "providers": {
+      "inserted": 180,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "bookings": {
+      "inserted": 8073,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "payments": {
+      "inserted": 5088,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "reviews": {
+      "inserted": 2274,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    },
+    "providerAvailability": {
+      "inserted": 3166,
+      "alreadyPresent": 0,
+      "skippedApplicationRecords": 0,
+      "existingRecords": 0
+    }
+  },
+  "sourceCounts": {
     "customers.csv": 1200,
     "services.csv": 17,
     "providers.csv": 180,

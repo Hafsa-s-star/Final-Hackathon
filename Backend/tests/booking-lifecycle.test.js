@@ -5,8 +5,6 @@ import { after, test } from "node:test";
 import bcrypt from "bcryptjs";
 import { createServer } from "node:http";
 import mongoose from "mongoose";
-import { io as createSocketClient } from "socket.io-client";
-import { attachRealtime } from "../src/services/event-hub.js";
 
 const configuredUri = process.env.MONGODB_URI;
 if (!configuredUri) throw new Error("MONGODB_URI is required to run booking lifecycle tests.");
@@ -26,10 +24,9 @@ if (!dedicatedTestUri) {
 process.env.MONGODB_URI = testUrl.toString();
 
 let server;
-let socketServer;
 let app;
 let databaseReady = false;
-const socketClients = [];
+const eventStreams = [];
 
 function localDateAfterDays(days) {
   const formatted = new Intl.DateTimeFormat("en-CA", {
@@ -59,49 +56,97 @@ async function request(port, route, { cookie, method = "GET", body, headers = {}
   };
 }
 
-function connectSocket(port, cookie) {
-  const socket = createSocketClient(`http://127.0.0.1:${port}`, {
-    extraHeaders: cookie ? { Cookie: cookie } : {},
-    reconnection: false,
-    timeout: 5000,
-    transports: ["websocket"],
+async function connectEventStream(port, cookie, search = "") {
+  const controller = new AbortController();
+  const response = await fetch(`http://127.0.0.1:${port}/api/realtime/events${search}`, {
+    headers: cookie ? { Cookie: cookie } : {},
+    signal: controller.signal,
   });
-  socketClients.push(socket);
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      socket.disconnect();
-      reject(new Error("Timed out connecting to the authenticated Socket.IO server."));
-    }, 6000);
-    socket.once("connect", () => {
-      clearTimeout(timer);
-      resolve(socket);
-    });
-    socket.once("connect_error", (error) => {
-      clearTimeout(timer);
-      socket.disconnect();
-      reject(error);
-    });
-  });
-}
+  if (!response.ok) throw new Error(`Realtime stream returned HTTP ${response.status}.`);
 
-function waitForSocketEvent(socket, eventName, timeoutMs = 5000) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      socket.off(eventName, handleEvent);
-      reject(new Error(`Timed out waiting for ${eventName}.`));
-    }, timeoutMs);
-    function handleEvent(payload) {
-      clearTimeout(timer);
-      resolve(payload);
+  const queues = new Map();
+  const waiters = new Map();
+  let streamError = null;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  function deliver(eventName, payload) {
+    const waiting = waiters.get(eventName)?.shift();
+    if (waiting) {
+      clearTimeout(waiting.timer);
+      waiting.resolve(payload);
+      return;
     }
-    socket.once(eventName, handleEvent);
-  });
+    const queued = queues.get(eventName) || [];
+    queued.push(payload);
+    queues.set(eventName, queued);
+  }
+
+  async function readEvents() {
+    let buffer = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        buffer += decoder.decode(value, { stream: true }).replace(/\r/g, "");
+        let boundary = buffer.indexOf("\n\n");
+        while (boundary !== -1) {
+          const block = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          let eventName = "message";
+          const data = [];
+          for (const line of block.split("\n")) {
+            if (line.startsWith("event:")) eventName = line.slice(6).trim();
+            if (line.startsWith("data:")) data.push(line.slice(5).trim());
+          }
+          if (data.length) deliver(eventName, JSON.parse(data.join("\n")));
+          boundary = buffer.indexOf("\n\n");
+        }
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        streamError = error;
+        for (const pending of waiters.values()) {
+          for (const waiter of pending) {
+            clearTimeout(waiter.timer);
+            waiter.reject(error);
+          }
+        }
+        waiters.clear();
+      }
+    }
+  }
+  void readEvents();
+
+  const stream = {
+    waitFor(eventName, timeoutMs = 5000) {
+      const queued = queues.get(eventName);
+      if (queued?.length) return Promise.resolve(queued.shift());
+      if (streamError) return Promise.reject(streamError);
+      return new Promise((resolve, reject) => {
+        const waiting = waiters.get(eventName) || [];
+        const timer = setTimeout(() => {
+          const current = waiters.get(eventName) || [];
+          waiters.set(eventName, current.filter((entry) => entry !== waiter));
+          reject(new Error(`Timed out waiting for ${eventName}.`));
+        }, timeoutMs);
+        const waiter = { resolve, reject, timer };
+        waiting.push(waiter);
+        waiters.set(eventName, waiting);
+      });
+    },
+    close() {
+      controller.abort();
+      reader.cancel().catch(() => {});
+    },
+  };
+  eventStreams.push(stream);
+  return stream;
 }
 
 after(async () => {
-  for (const socket of socketClients) socket.disconnect();
-  if (socketServer) await new Promise((resolve) => socketServer.close(resolve));
-  else if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  for (const stream of eventStreams) stream.close();
+  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   if (databaseReady) {
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
@@ -262,7 +307,6 @@ test("booking lifecycle preserves imported history and completes a new booking",
   ]);
 
   server = createServer(app);
-  socketServer = attachRealtime(server);
   server.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   const port = server.address().port;
@@ -358,16 +402,14 @@ test("booking lifecycle preserves imported history and completes a new booking",
   assert.equal(paymentPage.data.payments.length, 5);
   assert.equal(paymentPage.data.historicalSuccessStatusAvailable, false);
 
-  const customerSocket = await connectSocket(port, customerCookie);
-  const providerSocket = await connectSocket(port, providerCookie);
-  const adminSocket = await connectSocket(port, adminCookie);
-  await assert.rejects(connectSocket(port, "token=invalid.token"), /Invalid or expired session/);
-  const customerServerSocket = socketServer.sockets.sockets.get(customerSocket.id);
-  assert.ok(customerServerSocket.rooms.has(`account:${customerLogin.data.user._id}`));
-  assert.ok(!customerServerSocket.rooms.has(`account:${adminLogin.data.user._id}`));
-  customerSocket.emit("join-room", `account:${adminLogin.data.user._id}`);
-  await new Promise((resolve) => setTimeout(resolve, 25));
-  assert.ok(!customerServerSocket.rooms.has(`account:${adminLogin.data.user._id}`));
+  const customerEvents = await connectEventStream(
+    port,
+    customerCookie,
+    `?account=${encodeURIComponent(adminLogin.data.user._id)}`,
+  );
+  const providerEvents = await connectEventStream(port, providerCookie);
+  const adminEvents = await connectEventStream(port, adminCookie);
+  await assert.rejects(connectEventStream(port, "token=invalid.token"), /HTTP 401/);
 
   const availability = await request(port, `/providers/${providerId}/availability?date=${scheduledDate}`);
   assert.equal(availability.status, 200);
@@ -384,8 +426,8 @@ test("booking lifecycle preserves imported history and completes a new booking",
     scheduled_date: scheduledDate,
     slot,
   };
-  const providerBookingNotification = waitForSocketEvent(providerSocket, "notification:new");
-  const adminBookingRefresh = waitForSocketEvent(adminSocket, "admin:dashboard-refresh");
+  const providerBookingNotification = providerEvents.waitFor("notification:new");
+  const adminBookingRefresh = adminEvents.waitFor("admin:dashboard-refresh");
   const createAttempts = await Promise.all([
     request(port, "/bookings", { method: "POST", cookie: customerCookie, body: bookingBody }),
     request(port, "/bookings", { method: "POST", cookie: customerCookie, body: bookingBody }),
@@ -426,7 +468,7 @@ test("booking lifecycle preserves imported history and completes a new booking",
   assert.equal(providerNotice.booking_id, booking.booking_id);
   assert.equal(providerNotice.account, undefined);
   assert.equal((await adminBookingRefresh).reason, "booking-created");
-  await assert.rejects(waitForSocketEvent(customerSocket, "notification:new", 200), /Timed out waiting/);
+  await assert.rejects(customerEvents.waitFor("notification:new", 200), /Timed out waiting/);
   const bookingId = booking.booking_id;
   assert.ok(await Notification.findOne({ account: providerLogin.data.user._id, booking_id: bookingId }));
 
@@ -440,9 +482,9 @@ test("booking lifecycle preserves imported history and completes a new booking",
   assert.equal(historyRequest.data.pagination.total, 1);
   assert.equal(historyRequest.data.bookings[0].booking_id, bookingId);
 
-  const customerStatusNotification = waitForSocketEvent(customerSocket, "notification:new");
-  const customerBookingUpdate = waitForSocketEvent(customerSocket, "booking:updated");
-  const adminStatusRefresh = waitForSocketEvent(adminSocket, "admin:dashboard-refresh");
+  const customerStatusNotification = customerEvents.waitFor("notification:new");
+  const customerBookingUpdate = customerEvents.waitFor("booking:updated");
+  const adminStatusRefresh = adminEvents.waitFor("admin:dashboard-refresh");
   const accept = await request(port, `/bookings/${bookingId}/status`, { method: "PATCH", cookie: providerCookie, body: { status: "Accepted" } });
   assert.equal(accept.status, 200);
   assert.equal((await request(port, `/public/tracking/${trackingToken}`)).data.status, "Accepted");
@@ -482,7 +524,7 @@ test("booking lifecycle preserves imported history and completes a new booking",
   assert.equal(topUpRetry.data.replayed, true);
   assert.equal(topUpRetry.data.balance, 100000);
   const paymentKey = `lifecycle-payment-${process.pid}`;
-  const adminPaymentRefresh = waitForSocketEvent(adminSocket, "admin:dashboard-refresh");
+  const adminPaymentRefresh = adminEvents.waitFor("admin:dashboard-refresh");
   const payment = await request(port, `/wallet/pay/${bookingId}`, {
     method: "POST",
     cookie: customerCookie,

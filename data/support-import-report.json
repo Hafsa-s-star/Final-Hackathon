@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-06T10:08:50.935Z",
+  "generatedAt": "2026-12-06T10:33:05.371Z",
   "source": "data/source/Sahulat_Data_Pack/clean",
-  "status": "validated-dry-run",
-  "mode": "no database connection or writes performed",
+  "status": "completed",
+  "mode": "insert-only for source records; policy source synchronized",
   "sourceCounts": {
     "customerRequests": 40,
     "bookingLookup": 60
@@ -17,7 +17,21 @@
   "rejectedRecords": [],
   "policy": {
     "sourceFile": "clean/sahulat_policies_faq.md",
-    "imported": false,
+    "imported": true,
     "contentSha256": "959eb0ea556c17c63ef52fd0f599e8b4974fb5c067bcb0eda336ee1f86c2607a"
+  },
+  "databaseVerification": {
+    "verified": 60,
+    "expected": 60
+  },
+  "datasets": {
+    "customerRequests": {
+      "inserted": 40,
+      "alreadyPresent": 0
+    },
+    "bookingLookup": {
+      "inserted": 60,
+      "alreadyPresent": 0
+    }
   }
 }

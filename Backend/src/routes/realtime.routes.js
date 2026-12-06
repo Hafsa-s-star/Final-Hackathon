@@ -20,7 +20,7 @@ router.get("/events", authenticateToken, (req, res) => {
   }, 25000);
   heartbeat.unref();
 
-  req.on("close", () => {
+  res.on("close", () => {
     clearInterval(heartbeat);
     unsubscribe();
   });

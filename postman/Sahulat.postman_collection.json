@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Sahulat API",
-    "description": "Dataset-backed Sahulat API. Register and verify each role before running its protected requests. In development, registration returns a verificationUrl; in production, use the verification email.",
+    "description": "Dataset-backed Sahulat API. Registration immediately creates an authenticated session for the selected role; email verification is not required.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,7 +14,6 @@
     { "key": "adminEmail", "value": "" },
     { "key": "adminPassword", "value": "replace-with-a-strong-password" },
     { "key": "adminInviteCode", "value": "" },
-    { "key": "verificationToken", "value": "" },
     { "key": "serviceId", "value": "" },
     { "key": "quoteAmount", "value": "" },
     { "key": "providerId", "value": "" },
@@ -42,7 +41,7 @@
           "name": "Register customer",
           "event": [
             { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('customerEmail', `customer-${Date.now()}@example.test`);", "pm.collectionVariables.set('customerName', `Customer ${Date.now()}`);"] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer account is created without a password leak', () => { pm.response.to.have.status(201); pm.expect(pm.response.json()).not.to.have.property('password'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('verificationToken', token); }"] } }
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer account is created and signed in', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('customer'); pm.expect(pm.response.json().user).not.to.have.property('password'); });"] } }
           ],
           "request": {
             "method": "POST",
@@ -50,11 +49,6 @@
             "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"customer\"\n}" },
             "url": "{{baseUrl}}/auth/register"
           }
-        },
-        {
-          "name": "Verify customer email (development token)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{verificationToken}}" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer email is verified and session cookie is set', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.emailVerified).to.eql(true); pm.expect(pm.response.json().user.role).to.eql('customer'); });"] } }]
         },
         {
           "name": "Customer current session",
@@ -90,14 +84,9 @@
           "name": "Register provider account",
           "event": [
             { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('providerEmail', `provider-${Date.now()}@example.test`);"] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider account waits for email verification', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.emailVerified).to.eql(false); pm.expect(pm.response.json().user.role).to.eql('provider'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('providerVerificationToken', token); }"] } }
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider account is created and signed in', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('provider'); pm.expect(pm.response.json().user).not.to.have.property('password'); });"] } }
           ],
           "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Provider {{$timestamp}}\",\n  \"email\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\",\n  \"role\": \"provider\"\n}" }, "url": "{{baseUrl}}/auth/register" }
-        },
-        {
-          "name": "Verify provider email",
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{providerVerificationToken}}" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider email verification succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('provider'); });"] } }]
         },
         {
           "name": "Provider cannot access admin endpoint",
@@ -145,14 +134,9 @@
           "name": "Register invited admin",
           "event": [
             { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('adminEmail', `admin-${Date.now()}@example.test`);"] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invited admin account is created', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('admin'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('adminVerificationToken', token); }"] } }
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invited admin account is created and signed in', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('admin'); pm.expect(pm.response.json().user).not.to.have.property('password'); });"] } }
           ],
           "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Sahulat Admin {{$timestamp}}\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"role\": \"admin\",\n  \"inviteCode\": \"{{adminInviteCode}}\"\n}" }, "url": "{{baseUrl}}/auth/register" }
-        },
-        {
-          "name": "Verify admin email",
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{adminVerificationToken}}" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin email verification succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('admin'); });"] } }]
         },
         { "name": "Admin overview", "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin dashboard includes dataset fraud labels', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().stats).to.have.property('bookings'); pm.expect(pm.response.json().stats.historicalPayments).to.eql(5088); pm.expect(pm.response.json().stats.flaggedHistoricalPayments).to.be.a('number'); });"] } }] },
         { "name": "Pending provider applications", "request": { "method": "GET", "url": "{{baseUrl}}/admin/applications/pending" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin can view application queue', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().applications).to.be.an('array'); });"] } }] },

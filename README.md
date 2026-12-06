@@ -23,7 +23,7 @@ The importer reads `data/source/Sahulat_Data_Pack/clean/`. Set `SAHULAT_DATA_ROO
 
 ## Run locally
 
-Requirements: Node.js 20.19+ and MongoDB. Booking status changes and wallet transactions use MongoDB transactions, so use MongoDB Atlas or a local replica set (a standalone server is not sufficient). ImageKit is required for private provider-document uploads; SMTP is required for production email verification.
+Requirements: Node.js 20.19+ and MongoDB. Booking status changes and wallet transactions use MongoDB transactions, so use MongoDB Atlas or a local replica set (a standalone server is not sufficient). ImageKit is required for private provider-document uploads.
 
 1. Configure the API:
 
@@ -33,7 +33,7 @@ Requirements: Node.js 20.19+ and MongoDB. Booking status changes and wallet tran
    npm.cmd install
    ```
 
-   Set `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters, and a private `ADMIN_INVITE_CODE`. Set a strong `ADMIN_SEED_PASSWORD` (12–128 characters) to provision the requested `sahulat` / `sahulat@gmail.com` administrator. Add ImageKit public key, private key, and URL endpoint for private provider-document storage, plus SMTP settings for email verification. Keep `.env` private.
+   Set `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters, and a private `ADMIN_INVITE_CODE`. Set a strong `ADMIN_SEED_PASSWORD` (12–128 characters) to provision the requested `sahulat` / `sahulat@gmail.com` administrator. Add ImageKit private key and URL endpoint for provider-document storage. Keep `.env` private.
 
 2. Import the canonical dataset and start the API:
 
@@ -54,9 +54,11 @@ Requirements: Node.js 20.19+ and MongoDB. Booking status changes and wallet tran
 
    Vite runs at `http://localhost:5173`; `Frontend/.env` points the client to `http://localhost:3000/api`. Restart Vite after changing the API URL. If the web origin changes, set the exact value in `Backend/.env`.
 
+4. Register as a customer or provider. Registration creates the session immediately; there is no email verification or SMTP setup.
+
 If MongoDB reports `getaddrinfo ENOTFOUND` for a cluster node, the application cannot resolve the host in the configured Atlas connection string. Verify the copied hostname and Atlas SRV DNS records, confirm the database user's permissions and Atlas Network Access allow-list, then restart the API. Do not paste credentials or the full connection string into logs or chat.
 
-Customer and provider profiles imported from the archive do not have passwords. Users register separate accounts; a customer profile is linked only after email verification. The registration form offers customer or provider accounts; providers complete their application after verifying their email. Provider profiles are linked through an administrator-reviewed claim or created from an approved application. `npm.cmd run admin:seed` creates the requested admin once, reads its password only from `ADMIN_SEED_PASSWORD`, and never resets an existing account. The seed script rejects weak passwords; the password `sahulat` is not embedded or accepted as a default. Additional admin registration remains invite-code protected. In development without SMTP, registration returns a one-time verification URL; this URL is never returned in production.
+Customer and provider profiles imported from the archive do not have passwords. Users register separate accounts; registration signs the new account in immediately and customer profiles are linked during registration. Providers complete their application after registering. Provider profiles are linked through an administrator-reviewed claim or created from an approved application. `npm.cmd run admin:seed` creates the requested `sahulat` / `sahulat@gmail.com` admin once, reads its password only from `ADMIN_SEED_PASSWORD`, and never resets an existing account. The seed script rejects weak passwords; the password `sahulat` is not embedded or accepted as a default. Additional admin registration remains invite-code protected.
 
 ## Data and security decisions
 
@@ -72,7 +74,7 @@ Customer and provider profiles imported from the archive do not have passwords. 
 - Customers may add one 1–5-star review with a comment to a completed booking they own. A unique booking index prevents duplicates. Provider comments are available as recent profile previews and a paginated review list; submitted English and Roman Urdu text is displayed as entered.
 - Service ranges are shown until a provider submits a quote and the customer confirms it. Wallet payments are simulated and atomically update the wallet, booking payment status, and receipt transaction; account-scoped idempotency keys and a unique one-payment-per-booking index prevent duplicate charges. Historical `payments.csv` rows remain separate from app wallet transactions.
 - Admin fraud monitoring counts only the imported `is_flagged_fraud` labels and explicitly identifies them as synthetic dataset labels, not verified findings; those labels never trigger automatic account action.
-- Socket.IO connections are authenticated from the HTTP-only JWT cookie. The server assigns account-specific rooms and the admin room; clients cannot subscribe to arbitrary rooms. Booking, notification, review, and admin-refresh events are emitted only after database writes succeed. Notifications are persisted, paginated, and account-scoped; Socket.IO reconnects automatically and refreshes unread counts after reconnect.
+- Real-time updates use authenticated Server-Sent Events (SSE) over the HTTP-only JWT cookie. The server assigns each stream to its account and adds only admins to the admin stream; clients cannot subscribe to arbitrary accounts. Booking, notification, review, and admin-refresh events are emitted only after database writes succeed. Notifications are persisted, paginated, and account-scoped; the browser reconnects automatically and refreshes unread counts after reconnect.
 
 ## Project layout
 
@@ -113,14 +115,14 @@ All API routes are prefixed with `/api`.
 
 | Area | Routes |
 | --- | --- |
-| Authentication | `POST /auth/register`, `POST /auth/login`, `GET /auth/verify-email`, `GET /auth/me`, `POST /auth/logout` |
+| Authentication | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
 | Dataset directory | `GET /services`, `GET /providers?category=&area=&verified=`, `GET /providers/:providerId/availability?date=YYYY-MM-DD`, `GET /providers/:providerId/reviews?page=&limit=` |
 | Provider | `POST /provider/application` (multipart), `PUT /provider/:providerId/availability`, `GET /provider/summary` |
 | Bookings | `POST /bookings`, `GET /bookings?page=&limit=&status=&search=&area=&category=`, `PATCH /bookings/:bookingId/status`, `PATCH /bookings/:bookingId/quote`, `POST /bookings/:bookingId/quote/confirm`, `POST /bookings/:bookingId/reviews` (customer, completed own booking) |
 | Public tracking | `GET /public/tracking/:token` (public, allow-listed booking status fields only) |
 | Wallet | `GET /wallet`, `POST /wallet/top-up`, `POST /wallet/pay/:bookingId`, `GET /wallet/receipt/:receiptNumber` |
 | Notifications | `GET /notifications?page=&limit=&unreadOnly=`, `PATCH /notifications/:notificationId/read`, `PATCH /notifications/read-all` |
-| Live updates | Authenticated Socket.IO at the API origin; account-specific booking and notification events, plus admin dashboard refreshes |
+| Live updates | Authenticated Server-Sent Events (SSE) at `/api/realtime/events`; account-specific booking and notification events, plus admin dashboard refreshes |
 | Admin | `GET /admin/analytics?from=&to=&area=&category=`, `GET /admin/overview`, `GET /admin/customers`, `GET /admin/providers`, `GET /admin/payments`, `GET /admin/bookings`, `GET /admin/data-quality/report`, `GET /admin/data-quality/download/:dataset/:kind` (`customers\|bookings\|payments`, `clean\|rejected`), `GET /admin/export?type=customers\|providers\|services\|bookings\|payments\|reviews\|availability\|revenue\|data-quality&format=csv\|pdf`, `GET /admin/applications/pending`, `GET /admin/applications/:applicationId/documents/:index`, `PATCH /admin/applications/:applicationId/review` |
 | Health | `GET /health` |
 
@@ -143,4 +145,4 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-Import [postman/Sahulat.postman_collection.json](./postman/Sahulat.postman_collection.json) into Postman. Set `adminInviteCode` to the backend-only invite code and provide a verification document for the provider application request. Run registration/verification requests before each role's protected tests; Postman retains the HTTP-only session cookie between requests.
+Import [postman/Sahulat.postman_collection.json](./postman/Sahulat.postman_collection.json) into Postman. Set `adminInviteCode` to the backend-only invite code and provide a verification document for the provider application request. Run each role's registration request before its protected tests; registration sets the HTTP-only session cookie immediately.

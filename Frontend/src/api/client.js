@@ -17,7 +17,7 @@ const api = axios.create({
 export function getErrorMessage(error) {
   if (error.response?.status === 404) {
     const requestUrl = error.config?.url
-      ? new URL(error.config.url, error.config.baseURL || apiBase).toString()
+      ? new URL(api.getUri(error.config), window.location.origin).toString()
       : apiBase
     return `API endpoint not found: ${error.config?.method?.toUpperCase() || 'GET'} ${requestUrl}. Check the API URL and server route.`
   }

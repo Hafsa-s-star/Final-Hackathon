@@ -2,8 +2,8 @@
 
 :root {
   font-family: "Inter", "Segoe UI", sans-serif;
-  color: #19372c;
-  background: #f6f8f4;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,6 +22,20 @@
   --canvas: #f6f8f4;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --green-950: #d7e9dd;
+  --green-800: #a9d2b7;
+  --green-700: #7eb995;
+  --green-500: #65b887;
+  --green-100: #20372a;
+  --ink: #e4eee7;
+  --muted: #a7b8ac;
+  --line: #304337;
+  --paper: #17241b;
+  --canvas: #0e1711;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -35,6 +49,8 @@ body {
   min-width: 320px;
   min-height: 100svh;
   margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
 }
 
 button,

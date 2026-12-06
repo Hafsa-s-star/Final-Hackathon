@@ -45,13 +45,6 @@ export function requireRole(...roles) {
     }
 }
 
-export function requireVerifiedEmail(req, res, next) {
-    if (!req.user?.emailVerified) {
-        return res.status(403).json({ message: "Verify your email address to continue." });
-    }
-    return next();
-}
-
 export function requireApprovedProvider(req, res, next) {
     if (req.user?.role !== "provider" || req.user.providerStatus !== "approved") {
         return res.status(403).json({ message: "An approved provider account is required." });

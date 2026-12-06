@@ -6,7 +6,8 @@ import { QRCodeCanvas } from 'qrcode.react'
 import {
   ArrowDownLeft, ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays,
   Check, CheckCheck, ChevronDown, ChevronRight, Clock3, CreditCard, Download, FileCheck2, Filter,
-  Hammer, HeartPulse, House, Languages, LogOut, Menu, MessageCircle, Moon, Paintbrush, Plus, Search, Send, ShieldCheck, Sun,
+  Hammer, HeartPulse, House, Languages, LogOut, Mail, MapPin, Menu, MessageCircle, Moon, Paintbrush, Phone, Plus, Search, Send, ShieldCheck, Sun,
+  UserRound,
   Snowflake, Sparkles, Users, Wallet, Wrench, X, Zap,
 } from 'lucide-react'
 import api, { getErrorMessage } from './api/client'
@@ -125,8 +126,6 @@ function App() {
     const savedTheme = window.localStorage.getItem('sahulat-theme')
     return savedTheme === 'dark' ? 'dark' : 'light'
   })
-  const [authNotice, setAuthNotice] = useState('')
-
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     window.localStorage.setItem('sahulat-theme', theme)
@@ -138,38 +137,16 @@ function App() {
       return undefined
     }
     let active = true
-    const verificationToken = new URLSearchParams(location.search).get('verifyToken')
-    const sessionRequest = verificationToken
-      ? api.get('/auth/verify-email', { params: { token: verificationToken } })
-      : api.get('/auth/me')
-    sessionRequest
+    api.get('/auth/me')
       .then(({ data }) => {
-        if (active) {
-          dispatch(setUser(data.user))
-          if (verificationToken) {
-            setAuthNotice('')
-            const url = new URL(window.location.href)
-            url.searchParams.delete('verifyToken')
-            window.history.replaceState({}, '', url)
-          }
-        }
+        if (active) dispatch(setUser(data.user))
       })
-      .catch((error) => {
-        if (active) {
-          dispatch(clearSession())
-          if (verificationToken) {
-            setAuthNotice(getErrorMessage(error))
-            const url = new URL(window.location.href)
-            url.searchParams.delete('verifyToken')
-            window.history.replaceState({}, '', url)
-          }
-        }
-      })
+      .catch(() => { if (active) dispatch(clearSession()) })
       .finally(() => {
         if (active) dispatch(setSessionChecked(true))
       })
     return () => { active = false }
-  }, [dispatch, location.pathname, location.search])
+  }, [dispatch, location.pathname])
 
   if (location.pathname.startsWith('/track/')) {
     return (
@@ -179,7 +156,7 @@ function App() {
     )
   }
   if (!checked) return <div className="boot-screen"><span className="brand-symbol">S</span><span>Opening Sahulat</span></div>
-  if (!user) return <AuthPage initialNotice={authNotice} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
+  if (!user) return <AuthPage theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
   return <Workspace theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
 }
 
@@ -238,57 +215,28 @@ function PublicTrackingPage({ theme, onToggleTheme }) {
   )
 }
 
-function AuthPage({ initialNotice = '', theme, onToggleTheme }) {
+function AuthPage({ theme, onToggleTheme }) {
   const dispatch = useDispatch()
   const [mode, setMode] = useState('login')
   const [formError, setFormError] = useState('')
-  const [formMessage, setFormMessage] = useState('')
-  const [verificationUrl, setVerificationUrl] = useState('')
-  const [verificationEmail, setVerificationEmail] = useState('')
-  const [resendingVerification, setResendingVerification] = useState(false)
   const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { role: 'customer' },
   })
   const role = useWatch({ control, name: 'role' })
   const registering = mode === 'register'
 
-  useEffect(() => {
-    if (initialNotice) setFormError(initialNotice)
-  }, [initialNotice])
-
   async function submit(values) {
     setFormError('')
-    setFormMessage('')
     try {
       const path = registering ? '/auth/register' : '/auth/login'
       const payload = registering
         ? { username: values.username, email: values.email, password: values.password, role: values.role }
         : { identifier: values.identifier, password: values.password }
       const { data } = await api.post(path, payload)
-      if (registering) {
-        setFormMessage(data.message)
-        setVerificationUrl(data.verificationUrl || '')
-        setVerificationEmail(values.email)
-        return
-      }
       dispatch(setUser(data.user))
       dispatch(setSessionChecked(true))
     } catch (error) {
       setFormError(getErrorMessage(error))
-    }
-  }
-
-  async function resendVerification() {
-    setResendingVerification(true)
-    setFormError('')
-    try {
-      const { data } = await api.post('/auth/resend-verification', { email: verificationEmail })
-      setFormMessage(data.message)
-      setVerificationUrl(data.verificationUrl || '')
-    } catch (error) {
-      setFormError(getErrorMessage(error))
-    } finally {
-      setResendingVerification(false)
     }
   }
 
@@ -335,7 +283,7 @@ function AuthPage({ initialNotice = '', theme, onToggleTheme }) {
                   <option value="customer">Book everyday services</option>
                   <option value="provider">Offer services as a professional</option>
                 </select>
-                {role === 'provider' && <p className="form-hint">After creating your account, complete your provider application for admin review.</p>}
+                {role === 'provider' && <p className="form-hint">After creating your account, submit a provider application. Only an administrator can approve it and activate your provider profile.</p>}
               </>
             )}
             {!registering && (
@@ -349,15 +297,13 @@ function AuthPage({ initialNotice = '', theme, onToggleTheme }) {
             <input id="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} placeholder={registering ? 'At least 8 characters' : 'Your password'} {...register('password', { required: 'Enter your password.', minLength: registering ? { value: 8, message: 'Use at least 8 characters.' } : undefined, maxLength: 128 })} />
             {errors.password && <small className="field-error">{errors.password.message}</small>}
             {formError && <p className="form-alert" role="alert">{formError}</p>}
-            {formMessage && <p className="form-success" role="status">{formMessage}{verificationUrl && <> <a href={verificationUrl}>Verify email</a></>}</p>}
-            {registering && formMessage && verificationEmail && <button className="verification-resend" disabled={resendingVerification} onClick={resendVerification} type="button">{resendingVerification ? 'Sending…' : 'Resend verification email'}</button>}
             <button className="button button-primary auth-submit" disabled={isSubmitting} type="submit">
               {isSubmitting ? 'Please wait…' : registering ? 'Create account' : 'Sign in'} <ArrowRight size={17} />
             </button>
           </form>
           <p className="auth-switch">
             {registering ? 'Already have a Sahulat account?' : 'New to Sahulat?'}{' '}
-            <button type="button" onClick={() => { setMode(registering ? 'login' : 'register'); setFormError(''); setFormMessage(''); setVerificationUrl('') }}>
+            <button type="button" onClick={() => { setMode(registering ? 'login' : 'register'); setFormError('') }}>
               {registering ? 'Sign in' : 'Create account'}
             </button>
           </p>
@@ -505,18 +451,21 @@ function Workspace({ theme, onToggleTheme }) {
           <button className="nav-link" onClick={() => setLanguage(language === 'en' ? 'ur' : 'en')} type="button">
             <Languages size={18} /><span>{labels.language}</span><ChevronDown size={14} className="nav-trailing" />
           </button>
-          <div className="sidebar-user">
+          <button className={`sidebar-user sidebar-profile-button ${location.pathname === '/profile' ? 'sidebar-profile-active' : ''}`} aria-label="View profile" onClick={() => navigateTo('/profile')} type="button">
             <span className="avatar">{initials(user.username)}</span>
             <span className="sidebar-user-copy"><strong>{user.username}</strong><small>{user.role === 'admin' ? 'Administrator' : user.role === 'provider' ? 'Service provider' : 'Customer'}</small></span>
-            <button className="icon-button signout-button" aria-label={labels.logout} title={labels.logout} onClick={signOut} type="button"><LogOut size={17} /></button>
-          </div>
+            <ChevronRight className="profile-trailing" size={15} />
+          </button>
+          <button className="nav-link sidebar-logout" onClick={signOut} type="button">
+            <LogOut size={18} /><span>{labels.logout}</span>
+          </button>
         </div>
       </aside>
 
       <section className="main-column">
         <header className="topbar">
           <button className="mobile-menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu" type="button"><Menu size={21} /></button>
-          <div className="topbar-crumb"><span>Sahulat</span><ChevronRight size={14} /><strong>{navItems.find((item) => item.to === location.pathname)?.label || labels.notifications}</strong></div>
+          <div className="topbar-crumb"><span>Sahulat</span><ChevronRight size={14} /><strong>{navItems.find((item) => item.to === location.pathname)?.label || (location.pathname === '/profile' ? 'Profile' : labels.notifications)}</strong></div>
           <div className="topbar-right">
             <span className={`realtime-status ${liveConnected ? 'realtime-connected' : ''}`} aria-label={liveConnected ? 'Live updates connected' : 'Live updates reconnecting'}><span />{liveConnected ? 'Live' : 'Offline'}</span>
             <span className="service-area"><span className="area-pin">⌖</span> Karachi</span>
@@ -541,6 +490,7 @@ function Workspace({ theme, onToggleTheme }) {
             <Route path="/support" element={user.role === 'customer' ? <SupportPage labels={labels} /> : <Navigate to="/" replace />} />
             <Route path="/provider" element={<ProviderPage user={user} labels={labels} onUserUpdate={(nextUser) => dispatch(setUser(nextUser))} />} />
             <Route path="/admin" element={user.role === 'admin' ? <AdminPage labels={labels} /> : <Navigate to="/" replace />} />
+            <Route path="/profile" element={<ProfilePage user={user} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
@@ -552,6 +502,37 @@ function Workspace({ theme, onToggleTheme }) {
 
 function CheckCircleIcon() {
   return <span className="toast-check"><Check size={14} /></span>
+}
+
+function ProfilePage({ user }) {
+  const roleLabel = user.role === 'admin' ? 'Administrator' : user.role === 'provider' ? 'Service provider' : 'Customer'
+  const providerStatus = {
+    not_applied: 'Not applied',
+    pending: 'Awaiting admin review',
+    approved: 'Approved',
+    rejected: 'Application declined',
+  }[user.providerStatus]
+
+  return (
+    <div className="profile-page">
+      <PageHeading eyebrow="YOUR SAHULAT ACCOUNT" title="Your profile" description="Review the account details and service role linked to your Sahulat sign-in." />
+      <section className="panel-card profile-card">
+        <div className="profile-header">
+          <span className="avatar profile-avatar">{initials(user.username)}</span>
+          <div><span className="section-kicker">ACCOUNT PROFILE</span><h2>{user.username}</h2><p>{roleLabel}</p></div>
+        </div>
+        <dl className="profile-details">
+          <div><dt><Mail size={15} /> Email address</dt><dd>{user.email}</dd></div>
+          <div><dt><UserRound size={15} /> Account role</dt><dd>{roleLabel}</dd></div>
+          {user.customer_id && <div><dt>Customer profile</dt><dd>{user.customer_id}</dd></div>}
+          {user.role === 'provider' && <div><dt>Provider application</dt><dd>{providerStatus || 'Not applied'}</dd></div>}
+          {user.provider_ids?.length > 0 && <div><dt>Provider profiles</dt><dd>{user.provider_ids.join(', ')}</dd></div>}
+          {user.phone && <div><dt><Phone size={15} /> Phone</dt><dd>{user.phone}</dd></div>}
+          {user.area && <div><dt><MapPin size={15} /> Service area</dt><dd>{user.area}</dd></div>}
+        </dl>
+      </section>
+    </div>
+  )
 }
 
 function SupportPage({ labels }) {
