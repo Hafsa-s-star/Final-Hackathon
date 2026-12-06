@@ -290,6 +290,7 @@ function AuthPage({ theme, onToggleTheme }) {
                 <label htmlFor="identifier">Email or username</label>
                 <input id="identifier" autoComplete="username" placeholder="you@example.com" {...register('identifier', { required: 'Enter your email or username.' })} />
                 {errors.identifier && <small className="field-error">{errors.identifier.message}</small>}
+                <p className="form-hint">Admin? Sign in here with username <strong>sahulat</strong> or <strong>sahulat@gmail.com</strong>. Admin access is assigned to the account in MongoDB; it is not a public sign-up option.</p>
               </>
             )}
             <label htmlFor="password">Password</label>

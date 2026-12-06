@@ -26,14 +26,16 @@ app.use((req, res, next) => {
 });
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
-app.use(async (_req, _res, next) => {
-  try {
-    await connectDB();
-    return next();
-  } catch (error) {
-    return next(error);
-  }
-});
+if (process.env.VERCEL) {
+  app.use(async (_req, _res, next) => {
+    try {
+      await connectDB();
+      return next();
+    } catch (error) {
+      return next(error);
+    }
+  });
+}
 app.use("/api/public", publicTrackingRoutes);
 app.use("/api/realtime", realtimeRoutes);
 app.use("/api/support", supportRoutes);
