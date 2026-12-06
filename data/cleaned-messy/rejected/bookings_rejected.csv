@@ -1,0 +1,261 @@
+booking_id,customer_id,provider_id,service_id,area,booked_at,scheduled_for,status,quoted_price_pkr,channel,rejection_reasons
+B003397,C00865,P0061,S013,Gulshan-e-Iqbal,2025-10-05 14:45:00,2025-10-06,Cancelled,3510,AI Assistant,duplicate_booking_id
+B004864,C00319,P0007,S014,Malir,2026-03-09 21:45:00,2026-03-12,Pending,4490,Web,duplicate_booking_id
+B002516,C00514,P0025,S016,North Nazimabad,2025-07-29 17:30:00,2025-08-01,In Progress,7180,AI Assistant,duplicate_booking_id
+B000656,C00702,P0081,S007,FB Area,2025-03-08 12:30:00,2025-03-10,Completed,1200,Web,duplicate_booking_id
+B005044,C00496,P0172,S011,FB Area,2026-03-29 21:45:00,2026-03-30,In Progress,24860,Web,duplicate_booking_id
+B001371,C00385,P0120,S003,Malir,2025-05-13 17:00:00,2025-05-15,Completed,2040,App,duplicate_booking_id
+B001937,C00891,P0046,S002,Clifton,2025-06-19 13:45:00,2025-06-21,No-show,1280,Web,duplicate_booking_id
+B008027,C00500,P0057,S012,Malir,2026-11-26 21:45:00,2026-11-27,Completed,1790,App,duplicate_booking_id
+B006010,C00764,P0165,S015,Clifton,2026-06-16 19:30:00,2026-06-20,Completed,5320,Web,duplicate_booking_id
+B007385,C00751,P0016,S013,Nazimabad,2026-09-22 09:00:00,2026-09-25,Completed,4730,AI Assistant,duplicate_booking_id
+B008064,C00505,P0024,S006,FB Area,2026-11-30 14:30:00,2026-11-30,Completed,6120,App,duplicate_booking_id
+B004303,C00296,P0078,S002,Nazimabad,2026-01-11 15:30:00,2026-01-13,In Progress,950,App,duplicate_booking_id
+B001793,C00958,P0019,S012,FB Area,2025-06-10 19:30:00,2025-06-11,Pending,1610,App,duplicate_booking_id
+B000800,C00832,P0068,S003,Korangi,2025-03-22 12:00:00,2025-03-26,In Progress,2150,Web,duplicate_booking_id
+B003411,C00668,P0151,S002,FB Area,2025-10-07 21:45:00,2025-10-07,Completed,,App,duplicate_booking_id
+B002961,C01039,P0020,S017,Lyari,2025-08-26 12:45:00,2025-08-26,No-show,6750,App,duplicate_booking_id
+B002514,C01193,P0168,S004,Saddar,2025-07-28 16:30:00,2025-07-28,Completed,8940,App,duplicate_booking_id
+B007127,C00360,P0060,S015,PECHS,2026-08-29 11:45:00,2026-08-30,No-show,10620,Web,duplicate_booking_id
+B004449,C00309,P0117,S005,Korangi,2026-01-25 16:30:00,2026-01-25,Completed,1240,App,duplicate_booking_id
+B006135,C00351,P0098,S004,Clifton,2026-06-24 15:45:00,2026-06-25,Completed,5340,AI Assistant,duplicate_booking_id
+B006093,C00924,P0175,S007,PECHS,2026-06-21 15:30:00,2026-06-25,Pending,1080,Web,duplicate_booking_id
+B002462,C00883,P0145,S014,North Nazimabad,2025-07-25 08:15:00,2025-07-28,In Progress,5010,Web,duplicate_booking_id
+B006915,C01163,P0090,S009,DHA,2026-08-15 09:15:00,2026-08-18,In Progress,3430,App,duplicate_booking_id
+B007828,C00950,P0073,S003,Gulshan-e-Iqbal,2026-11-05 09:30:00,2026-11-09,Completed,780,App,duplicate_booking_id
+B000973,C00503,P0063,S010,North Nazimabad,2025-04-10 16:00:00,2025-04-12,Completed,3570,Web,duplicate_booking_id
+B004726,C00931,P0044,S015,FB Area,2026-02-24 09:15:00,2026-02-26,Completed,5380,Web,duplicate_booking_id
+B006953,C00145,P0057,S012,Clifton,2026-08-17 21:00:00,2026-08-19,Cancelled,1350,AI Assistant,duplicate_booking_id
+B000958,C00771,P0172,S011,Nazimabad,08/04/2025 20:00,2025-04-09,Completed,23410,Web,duplicate_booking_id
+B005950,C00132,P0053,S011,DHA,2026-06-12 12:45:00,2026-06-12,No-show,4340,App,duplicate_booking_id
+B001193,C00027,P0163,S014,Lyari,2025-05-02 20:00:00,2025-05-06,Completed,3980,AI Assistant,duplicate_booking_id
+B004799,C00013,P0120,S003,Gulistan-e-Johar,2026-03-04 09:15:00,2026-03-05,Completed,1830,AI Assistant,duplicate_booking_id
+B003326,C00405,P0130,S010,Lyari,2025-09-28 17:30:00,2025-10-01,Completed,2360,Web,duplicate_booking_id
+B003814,C99999,P0037,S002,Korangi,2025-11-22 17:30:00,2025-11-23,In Progress,1580,Web,duplicate_booking_id
+B000126,C00765,P0123,S005,Gulshan-e-Iqbal,2025-01-11 09:15:00,2025-01-13,Completed,1320,AI Assistant,duplicate_booking_id
+B003190,C00107,P0042,S001,DHA,2025-09-16 08:00:00,2025-09-16,Completed,5150,AI Assistant,duplicate_booking_id
+B006628,C00327,P0038,S015,Gulistan-e-Johar,2026-07-26 08:15:00,2026-07-29,In Progress,7490,AI Assistant,duplicate_booking_id
+B004098,C01077,P0133,S012,Gulistan-e-Johar,2025-12-20 08:45:00,2025-12-21,Completed,1160,App,duplicate_booking_id
+B006242,C01030,P0102,S008,Malir,2026-07-01 20:15:00,2026-07-02,Completed,2740,Web,duplicate_booking_id
+B003011,C01032,P0081,S007,Gulistan-e-Johar,2025-08-29 13:00:00,2025-09-02,No-show,1720,App,duplicate_booking_id
+B003491,C00771,P0013,S016,Nazimabad,2025-10-15 10:15:00,2025-10-17,Cancelled,6770,App,duplicate_booking_id
+B001998,C00955,P0012,S006,Malir,2025-06-23 16:30:00,2025-06-27,In Progress,6530,Web,duplicate_booking_id
+B001907,C00270,P0069,S003,Clifton,2025-06-17 19:15:00,2025-06-20,Completed,1380,AI Assistant,duplicate_booking_id
+B004800,C00901,P0132,S004,Korangi,2026-03-04 10:45:00,2026-03-06,Completed,7520,App,duplicate_booking_id
+B007334,C01022,P0128,S007,Korangi,2026-09-18 14:15:00,2026-09-22,Completed,1060,Web,duplicate_booking_id
+B005272,C00944,P0103,S014,Korangi,2026-04-24 20:00:00,2026-04-24,Completed,840,Web,duplicate_booking_id
+B000194,C01184,P0040,S014,Gulistan-e-Johar,2025-01-19 15:45:00,2025-01-19,Completed,5980,App,duplicate_booking_id
+B006743,C00195,P0079,S015,Korangi,03/08/2026 21:00,2026-08-03,Completed,3580,AI Assistant,duplicate_booking_id
+B002672,C00483,P0038,S015,Gulshan-e-Iqbal,2025-08-08 14:00:00,2025-08-10,No-show,7230,App,duplicate_booking_id
+B002665,C00508,P0177,S009,Nazimabad,2025-08-08 10:30:00,2025-08-09,Completed,2120,AI Assistant,duplicate_booking_id
+B007754,C00496,P0026,S010,FB Area,2026-10-27 11:45:00,2026-10-31,In Progress,3430,Web,duplicate_booking_id
+B000637,C01111,P0175,S007,Korangi,2025-03-05 12:00:00,2025-03-06,cancelled,2060,Web,duplicate_booking_id
+B002563,C00903,P0096,S008,Gulshan-e-Iqbal,2025-08-02 21:00:00,2025-08-06,Completed,4960,Web,duplicate_booking_id
+B007039,C00691,P0097,S007,Gulistan-e-Johar,2026-08-23 21:15:00,2026-08-23,Pending,1350,AI Assistant,duplicate_booking_id
+B006807,C00368,P0059,S003,Gulistan-e-Johar,2026-08-07 10:45:00,2026-08-09,No-show,740,App,duplicate_booking_id
+B006253,C00237,P0170,S002,Lyari,2026-07-03 10:30:00,2026-07-05,Completed,1870,Web,duplicate_booking_id
+B004785,C00890,P0060,S015,Lyari,2026-03-01 21:15:00,2026-03-03,Completed,6240,App,duplicate_booking_id
+B004684,C00758,P0058,S009,Nazimabad,2026-02-20 12:00:00,2026-02-24,Completed,3840,App,duplicate_booking_id
+B005976,C00924,P0158,S001,PECHS,2026-06-14 08:30:00,2026-06-18,Completed,2550,App,duplicate_booking_id
+B008056,C00742,P0068,S003,North Nazimabad,2026-11-29 20:15:00,2026-12-01,Pending,1290,AI Assistant,duplicate_booking_id
+B001420,C00901,P0038,S015,Korangi,2025-05-16 12:45:00,2025-05-18,Cancelled,10460,App,duplicate_booking_id
+B002290,C00738,P0080,S005,Saddar,2025-07-13 16:45:00,2025-07-14,Completed,,AI Assistant,missing_quoted_price_pkr
+B001523,C99999,P0013,S016,Gulshan-e-Iqbal,2025-05-23 18:45:00,2025-05-23,Completed,3410,Web,orphan_customer_id
+B001658,C00390,P0110,S008,Saddar,2025-06-01 21:30:00,2025-06-04,Pending,,Web,missing_quoted_price_pkr
+B000744,C00324,P0015,S005,Lyari,2025-03-15 21:30:00,2025-03-16,In Progress,-1,App,negative_quoted_price_pkr
+B007064,C00791,P0153,S014,Clifton,2026-08-24 16:15:00,2026-08-24,No-show,,App,missing_quoted_price_pkr
+B005107,C99999,P0005,S006,North Nazimabad,2026-04-05 17:15:00,2026-04-08,Pending,6810,App,orphan_customer_id
+B007848,C01087,P0074,S007,Gulistan-e-Johar,2026-11-07 17:45:00,2026-11-10,In Progress,,App,missing_quoted_price_pkr
+B002132,C00099,P0117,S005,North Nazimabad,2025-07-02 09:00:00,2025-07-06,Cancelled,,AI Assistant,missing_quoted_price_pkr
+B004598,C99999,P0055,S017,Gulistan-e-Johar,2026-02-11 11:00:00,2026-02-14,Pending,6680,App,orphan_customer_id
+B001927,C00763,P0067,S009,Clifton,2025-06-18 10:00:00,2025-06-20,Completed,,App,missing_quoted_price_pkr
+B000924,C01117,P0059,S003,FB Area,2025-04-05 12:30:00,2025-04-05,In Progress,,Web,missing_quoted_price_pkr
+B004798,C00853,P0120,S003,DHA,2026-03-04 15:00:00,2026-03-04,Completed,,App,missing_quoted_price_pkr
+B002596,C00466,P0154,S013,DHA,2025-08-03 09:00:00,2025-08-07,No-show,,Web,missing_quoted_price_pkr
+B003560,C01095,P0091,S004,Lyari,2025-10-24 15:15:00,2025-10-24,Completed,,App,missing_quoted_price_pkr
+B005278,C00950,P0162,S011,Gulshan-e-Iqbal,2026-04-24 20:00:00,2026-04-24,Completed,,AI Assistant,missing_quoted_price_pkr
+B007728,C00224,P0015,S005,Gulistan-e-Johar,2026-10-25 19:00:00,2026-10-27,completed,,Web,missing_quoted_price_pkr
+B004434,C01177,P0061,S013,Malir,2026-01-25 11:15:00,2026-01-28,Cancelled,,App,missing_quoted_price_pkr
+B004742,C00265,P0092,S006,Nazimabad,26/02/2026 11:30,2026-02-28,Completed,,App,missing_quoted_price_pkr
+B003579,C01191,P0022,S008,Malir,2025-10-26 16:30:00,2025-10-26,Pending,9999999,App,extreme_quoted_price_pkr_over_100000
+B001728,C00637,P0081,S007,Gulistan-e-Johar,2025-06-06 21:30:00,2025-06-09,Completed,,App,missing_quoted_price_pkr
+B001880,C99999,P0168,S004,Saddar,2025-06-15 10:45:00,2025-06-19,Completed,3990,AI Assistant,orphan_customer_id
+B006820,C00831,P0092,S006,Gulistan-e-Johar,2026-08-08 10:15:00,2026-08-10,Pending,,AI Assistant,missing_quoted_price_pkr
+B004524,C00525,P0139,S003,FB Area,2026-02-04 09:00:00,2026-02-04,No-show,,AI Assistant,missing_quoted_price_pkr
+B006374,C00920,P0045,S011,Gulshan-e-Iqbal,2026-07-11 13:30:00,2026-07-11,No-show,,AI Assistant,missing_quoted_price_pkr
+B003649,C00601,P0176,S003,DHA,2025-11-01 11:45:00,2025-11-03,Cancelled,,App,missing_quoted_price_pkr
+B002427,C01073,P0001,S004,Saddar,23/07/2025 12:45,2025-07-26,Completed,,App,missing_quoted_price_pkr
+B000512,C00607,P0082,S006,Malir,2025-02-21 15:15:00,2025-02-24,Completed,,Web,missing_quoted_price_pkr
+B000712,C00534,P0117,S005,Malir,2025-03-11 18:15:00,2025-03-11,Completed,,App,missing_quoted_price_pkr
+B003242,C00766,P0169,S003,Korangi,2025-09-20 13:15:00,2025-09-24,Pending,,Web,missing_quoted_price_pkr
+B006824,C99999,P0120,S003,Nazimabad,2026-08-08 10:00:00,2026-08-11,Completed,1650,App,orphan_customer_id
+B001866,C01085,P0089,S016,Malir,15/06/2025 10:00,2025-06-18,Completed,,Web,missing_quoted_price_pkr
+B005508,C01008,P0025,S016,Malir,2026-05-14 12:15:00,2026-05-14,Completed,,AI Assistant,missing_quoted_price_pkr
+B003706,C00822,P0037,S002,Korangi,2025-11-09 08:15:00,2025-11-13,Completed,,App,missing_quoted_price_pkr
+B005829,C00324,P0102,S008,Lyari,2026-06-03 17:15:00,2026-06-04,No-show,,App,missing_quoted_price_pkr
+B007544,C01052,P0034,S015,DHA,07/10/2026 10:15,2026-10-09,Completed,,App,missing_quoted_price_pkr
+B001008,C00092,P0163,S014,Clifton,2025-04-14 19:30:00,2025-04-18,Completed,,App,missing_quoted_price_pkr
+B001268,C99999,P0180,S011,Clifton,07/05/2025 16:15,2025-05-10,Cancelled,10700,AI Assistant,orphan_customer_id
+B007181,C01151,P0052,S003,DHA,2026-09-02 08:30:00,2026-09-05,No-show,,Web,missing_quoted_price_pkr
+B003780,C00115,P0175,S007,North Nazimabad,2025-11-17 13:30:00,2025-11-19,Completed,,App,missing_quoted_price_pkr
+B003946,C00986,P0026,S010,DHA,2025-12-05 17:45:00,2025-12-06,Completed,9999999,App,extreme_quoted_price_pkr_over_100000
+B000707,C00228,P0008,S007,Nazimabad,2025-03-11 08:15:00,2025-03-15,Completed,,App,missing_quoted_price_pkr
+B006559,C01044,P0005,S006,North Nazimabad,2026-07-22 09:00:00,2026-07-22,In Progress,,Web,missing_quoted_price_pkr
+B005213,C99999,P0152,S010,Gulshan-e-Iqbal,2026-04-17 19:15:00,2026-04-17,Cancelled,1680,AI Assistant,orphan_customer_id
+B002295,C00186,P0087,S008,North Nazimabad,2025-07-13 18:15:00,2025-07-14,In Progress,,App,missing_quoted_price_pkr
+B001368,C00765,P0017,S004,Gulshan-e-Iqbal,2025-05-12 11:00:00,2025-05-16,Cancelled,,App,missing_quoted_price_pkr
+B003142,C99999,P0063,S010,Gulshan-e-Iqbal,2025-09-11 21:15:00,2025-09-15,No-show,3330,AI Assistant,orphan_customer_id
+B000719,C00221,P0171,S008,Malir,2025-03-12 13:45:00,2025-03-16,Pending,-1,App,negative_quoted_price_pkr
+B002764,C00383,P0014,S011,Clifton,2025-08-14 09:15:00,2025-08-16,Completed,-1,App,negative_quoted_price_pkr
+B006845,C01012,P0028,S017,Korangi,2026-08-09 17:30:00,2026-08-13,Completed,-1,Web,negative_quoted_price_pkr
+B000522,C00226,P0114,S002,Korangi,2025-02-22 21:00:00,2025-02-25,Completed,,Web,missing_quoted_price_pkr
+B007321,C00467,P0177,S009,Lyari,2026-09-16 10:45:00,2026-09-16,pending,,App,missing_quoted_price_pkr
+B000171,C00101,P0043,S014,DHA,2025-01-16 17:30:00,2025-01-19,Completed,,App,missing_quoted_price_pkr
+B001803,C00700,P0169,S003,Clifton,2025-06-11 19:45:00,2025-06-13,Completed,,App,missing_quoted_price_pkr
+B000575,C00070,P0035,S007,North Nazimabad,2025-02-27 20:00:00,2025-03-02,Completed,9999999,AI Assistant,extreme_quoted_price_pkr_over_100000
+B002147,C99999,P0076,S007,PECHS,2025-07-03 21:15:00,2025-07-05,In Progress,1070,Web,orphan_customer_id
+B000230,C00474,P0008,S007,North Nazimabad,2025-01-22 08:15:00,2025-01-23,No-show,,App,missing_quoted_price_pkr
+B002944,C00875,P0022,S008,DHA,2025-08-25 16:30:00,2025-08-25,Completed,,AI Assistant,missing_quoted_price_pkr
+B002433,C00556,P0022,S008,DHA,2025-07-23 21:30:00,2025-07-26,Completed,-1,App,negative_quoted_price_pkr
+B002925,C01179,P0012,S006,FB Area,2025-08-24 18:00:00,2025-08-24,Completed,-1,AI Assistant,negative_quoted_price_pkr
+B007230,C00647,P0091,S004,FB Area,2026-09-08 21:30:00,2026-09-12,Completed,,App,missing_quoted_price_pkr
+B005302,C00503,P0022,S008,North Nazimabad,2026-04-26 13:30:00,2026-04-29,In Progress,,App,missing_quoted_price_pkr
+B004154,C00191,P0021,S017,North Nazimabad,2025-12-27 08:30:00,2025-12-30,Completed,9999999,App,extreme_quoted_price_pkr_over_100000
+B001360,C00342,P0055,S017,Saddar,2025-05-12 16:45:00,2025-05-16,In Progress,,Web,missing_quoted_price_pkr
+B006119,C00430,P0037,S002,Korangi,2026-06-23 19:15:00,2026-06-26,No-show,,AI Assistant,missing_quoted_price_pkr
+B001966,C99999,P0054,S015,Clifton,2025-06-21 19:15:00,2025-06-23,Completed,7020,AI Assistant,orphan_customer_id
+B006871,C99999,P0135,S002,Korangi,2026-08-11 11:45:00,2026-08-14,Completed,1090,App,orphan_customer_id
+B000342,C00395,P0032,S001,Gulshan-e-Iqbal,2025-02-02 09:15:00,2025-02-05,Completed,,App,missing_quoted_price_pkr
+B006618,C01166,P0035,S007,Nazimabad,2026-07-26 15:00:00,2026-07-26,In Progress,,App,missing_quoted_price_pkr
+B003911,C00597,P0018,S016,FB Area,2025-11-30 10:30:00,2025-12-03,Pending,-1,App,negative_quoted_price_pkr
+B001415,C00989,P0052,S003,FB Area,2025-05-16 11:30:00,2025-05-19,Completed,,AI Assistant,missing_quoted_price_pkr
+B004784,C00440,P0048,S016,Lyari,2026-03-01 10:15:00,2026-03-02,Pending,,AI Assistant,missing_quoted_price_pkr
+B002323,C00621,P0180,S011,Lyari,2025-07-16 11:15:00,2025-07-19,No-show,,AI Assistant,missing_quoted_price_pkr
+B004496,C00143,P0135,S002,Nazimabad,2026-02-01 17:15:00,2026-02-03,Completed,,Web,missing_quoted_price_pkr
+B002234,C00386,P0144,S015,Saddar,2025-07-09 21:00:00,2025-07-11,Completed,,Web,missing_quoted_price_pkr
+B001003,C01135,P0074,S007,Nazimabad,2025-04-13 18:15:00,2025-04-13,Completed,-1,AI Assistant,negative_quoted_price_pkr
+B004229,C00085,P0009,S016,Saddar,2026-01-03 20:00:00,2026-01-05,Completed,,Web,missing_quoted_price_pkr
+B004879,C01178,P0152,S010,DHA,2026-03-11 09:30:00,2026-03-11,Cancelled,,Web,missing_quoted_price_pkr
+B004988,C01042,P0081,S007,DHA,22/03/2026 15:45,2026-03-24,No-show,-1,App,negative_quoted_price_pkr
+B003811,C00201,P0085,S008,DHA,2025-11-21 16:00:00,2025-11-24,Completed,,App,missing_quoted_price_pkr
+B004584,C00926,P0014,S011,Lyari,2026-02-10 08:15:00,2026-02-12,Pending,,App,missing_quoted_price_pkr
+B003003,C00428,P0012,S006,Gulshan-e-Iqbal,2025-08-29 19:15:00,2025-09-02,Pending,,App,missing_quoted_price_pkr
+B006050,C00373,P0036,S013,Malir,2026-06-19 09:00:00,2026-06-22,No-show,,App,missing_quoted_price_pkr
+B000378,C00681,P0129,S011,Korangi,2025-02-06 10:30:00,2025-02-10,Completed,,App,missing_quoted_price_pkr
+B001452,C00370,P0166,S011,Malir,2025-05-18 08:45:00,2025-05-22,Completed,,Web,missing_quoted_price_pkr
+B006527,C00964,P0015,S005,North Nazimabad,2026-07-20 08:00:00,2026-07-21,Completed,,App,missing_quoted_price_pkr
+B005317,C00770,P0073,S003,Lyari,2026-04-30 08:00:00,2026-05-01,In Progress,,AI Assistant,missing_quoted_price_pkr
+B005124,C99999,P0149,S001,FB Area,2026-04-08 19:30:00,2026-04-09,Completed,5400,AI Assistant,orphan_customer_id
+B001586,C00241,P0089,S016,Lyari,2025-05-27 14:00:00,2025-05-27,Completed,,AI Assistant,missing_quoted_price_pkr
+B002701,C00149,P0156,S004,Malir,2025-08-10 12:00:00,2025-08-14,Pending,,App,missing_quoted_price_pkr
+B006890,C00374,P0086,S008,Lyari,2026-08-13 08:30:00,2026-08-14,In Progress,,App,missing_quoted_price_pkr
+B000840,C00766,P0161,S007,Korangi,2025-03-27 21:30:00,2025-03-28,In Progress,9999999,App,extreme_quoted_price_pkr_over_100000
+B000747,C00304,P0132,S004,North Nazimabad,2025-03-15 17:15:00,2025-03-15,In Progress,,AI Assistant,missing_quoted_price_pkr
+B001825,C00138,P0098,S004,North Nazimabad,2025-06-13 19:45:00,2025-06-13,Cancelled,9999999,App,extreme_quoted_price_pkr_over_100000
+B004686,C00385,P0157,S017,Malir,2026-02-20 08:30:00,2026-02-21,Completed,,Web,missing_quoted_price_pkr
+B007896,C00985,P0145,S014,Gulistan-e-Johar,2026-11-11 08:00:00,2026-11-13,No-show,,AI Assistant,missing_quoted_price_pkr
+B007859,C01004,P0142,S015,PECHS,2026-11-08 18:00:00,2026-11-09,Completed,,App,missing_quoted_price_pkr
+B000793,C00354,P0113,S004,Clifton,22/03/2025 10:45,2025-03-22,Completed,,Web,missing_quoted_price_pkr
+B001901,C00515,P0045,S011,Malir,2025-06-17 12:30:00,2025-06-21,No-show,-1,App,negative_quoted_price_pkr
+B007298,C00792,P0168,S004,Malir,2026-09-14 21:30:00,2026-09-14,No-show,,AI Assistant,missing_quoted_price_pkr
+B002204,C01128,P0174,S012,Malir,2025-07-07 19:00:00,2025-07-07,Completed,,App,missing_quoted_price_pkr
+B001717,C00124,P0006,S014,Gulistan-e-Johar,2025-06-06 08:30:00,2025-06-08,Completed,,App,missing_quoted_price_pkr
+B007983,C00413,P0058,S009,Clifton,2026-11-21 10:15:00,2026-11-22,Completed,,App,missing_quoted_price_pkr
+B001470,C01096,P0124,S016,FB Area,2025-05-20 12:30:00,2025-05-23,Completed,,AI Assistant,missing_quoted_price_pkr
+B001792,C00634,P0176,S003,Nazimabad,2025-06-10 11:45:00,2025-06-14,In Progress,,AI Assistant,missing_quoted_price_pkr
+B004037,C00314,P0147,S004,FB Area,2025-12-14 15:45:00,2025-12-17,No-show,-1,App,negative_quoted_price_pkr
+B006473,C00404,P0132,S004,North Nazimabad,2026-07-16 20:15:00,2026-07-17,No-show,,App,missing_quoted_price_pkr
+B001270,C00665,P0163,S014,Gulshan-e-Iqbal,2025-05-07 09:30:00,2025-05-10,In Progress,,App,missing_quoted_price_pkr
+B002159,C00730,P0075,S010,Lyari,2025-07-04 11:00:00,2025-07-07,Pending,-1,AI Assistant,negative_quoted_price_pkr
+B003052,C99999,P0025,S016,Saddar,2025-08-31 11:45:00,2025-09-03,Cancelled,5530,AI Assistant,orphan_customer_id
+B006994,C00788,P0163,S014,Saddar,2026-08-20 17:00:00,2026-08-22,Completed,,Web,missing_quoted_price_pkr
+B001095,C00111,P0018,S016,DHA,2025-04-22 18:45:00,2025-04-25,Cancelled,,Web,missing_quoted_price_pkr
+B004360,C00030,P0143,S007,Malir,2026-01-17 10:30:00,2026-01-19,No-show,,App,missing_quoted_price_pkr
+B001009,C00650,P0066,S002,Nazimabad,2025-04-14 21:45:00,2025-04-15,No-show,,App,missing_quoted_price_pkr
+B005157,C00960,P0049,S015,PECHS,2026-04-11 10:30:00,2026-04-15,Pending,,App,missing_quoted_price_pkr
+B000519,C99999,P0102,S008,DHA,2025-02-21 16:00:00,2025-02-23,In Progress,1760,App,orphan_customer_id
+B002170,C01172,P0161,S007,Gulistan-e-Johar,2025-07-05 21:00:00,2025-07-09,No-show,-1,Web,negative_quoted_price_pkr
+B007461,C00138,P0028,S017,North Nazimabad,2026-09-29 10:15:00,2026-09-30,Cancelled,,App,missing_quoted_price_pkr
+B001050,C99999,P0058,S009,Lyari,2025-04-19 18:15:00,2025-04-20,Completed,3250,App,orphan_customer_id
+B000877,C00285,P0018,S016,Saddar,2025-03-30 09:30:00,2025-03-31,No-show,,AI Assistant,missing_quoted_price_pkr
+B003863,C00115,P0103,S014,North Nazimabad,2025-11-26 16:30:00,2025-11-30,Completed,,App,missing_quoted_price_pkr
+B002508,C01004,P0169,S003,PECHS,2025-07-28 19:15:00,2025-07-31,In Progress,,App,missing_quoted_price_pkr
+B003871,C00738,P0058,S009,Saddar,2025-11-27 15:30:00,2025-11-29,Pending,,Web,missing_quoted_price_pkr
+B001527,C00871,P0121,S016,Saddar,2025-05-23 19:00:00,2025-05-27,No-show,,AI Assistant,missing_quoted_price_pkr
+B003138,C00387,P0055,S017,Gulshan-e-Iqbal,2025-09-11 20:15:00,2025-09-14,Completed,,App,missing_quoted_price_pkr
+B003026,C01097,P0040,S014,Korangi,2025-08-30 18:00:00,2025-09-03,Completed,,App,missing_quoted_price_pkr
+B000632,C01064,P0064,S010,Malir,2025-03-04 12:00:00,2025-03-08,Completed,,AI Assistant,missing_quoted_price_pkr
+B002882,C00902,P0101,S004,Gulshan-e-Iqbal,2025-08-21 18:30:00,2025-08-21,Completed,,Web,missing_quoted_price_pkr
+B006115,C00632,P0176,S003,Gulshan-e-Iqbal,2026-06-22 20:30:00,2026-06-22,No-show,,App,missing_quoted_price_pkr
+B001450,C00829,P0123,S005,Saddar,2025-05-18 21:45:00,2025-05-18,Completed,,Web,missing_quoted_price_pkr
+B000536,C00347,P0129,S011,Nazimabad,2025-02-23 18:45:00,2025-02-23,Completed,,Web,missing_quoted_price_pkr
+B007368,C01148,P0012,S006,Clifton,2026-09-20 13:00:00,2026-09-21,Pending,-1,App,negative_quoted_price_pkr
+B004318,C00218,P0014,S011,Gulshan-e-Iqbal,2026-01-12 16:30:00,2026-01-13,Completed,9999999,App,extreme_quoted_price_pkr_over_100000
+B007985,C00388,P0055,S017,Korangi,2026-11-21 10:45:00,2026-11-25,Completed,-1,Web,negative_quoted_price_pkr
+B004593,C00718,P0053,S011,Korangi,2026-02-11 20:00:00,2026-02-13,Completed,,Web,missing_quoted_price_pkr
+B002856,C00452,P0006,S014,Lyari,2025-08-20 15:45:00,2025-08-24,Completed,-1,App,negative_quoted_price_pkr
+B006538,C99999,P0029,S015,Gulistan-e-Johar,2026-07-21 08:00:00,2026-07-24,Completed,,AI Assistant,missing_quoted_price_pkr;orphan_customer_id
+B001017,C00720,P0053,S011,Gulistan-e-Johar,2025-04-15 11:00:00,2025-04-18,Pending,,App,missing_quoted_price_pkr
+B002100,C00944,P0156,S004,Korangi,2025-06-30 19:15:00,2025-07-04,Cancelled,,AI Assistant,missing_quoted_price_pkr
+B001864,C00392,P0077,S015,Gulistan-e-Johar,2025-06-15 19:00:00,2025-06-18,Cancelled,-1,App,negative_quoted_price_pkr
+B002143,C00300,P0030,S001,DHA,2025-07-03 14:30:00,2025-07-06,Completed,,App,missing_quoted_price_pkr
+B006434,C00212,P0042,S001,Lyari,2026-07-14 21:00:00,2026-07-17,Pending,,App,missing_quoted_price_pkr
+B000690,C00343,P0110,S008,PECHS,2025-03-10 17:45:00,2025-03-10,Cancelled,,Web,missing_quoted_price_pkr
+B000460,C99999,P0106,S009,Gulshan-e-Iqbal,2025-02-15 09:45:00,2025-02-15,No-show,3640,Web,orphan_customer_id
+B004780,C01104,P0079,S015,Saddar,2026-03-01 16:30:00,2026-03-05,Completed,,App,missing_quoted_price_pkr
+B001122,C00933,P0108,S010,Malir,2025-04-25 20:45:00,2025-04-27,Pending,,App,missing_quoted_price_pkr
+B007081,C00146,P0169,S003,FB Area,2026-08-26 13:15:00,2026-08-28,Cancelled,-1,AI Assistant,negative_quoted_price_pkr
+B004796,C00641,P0021,S017,North Nazimabad,2026-03-04 18:45:00,2026-03-08,No-show,,Web,missing_quoted_price_pkr
+B007845,C00127,P0035,S007,Gulistan-e-Johar,2026-11-07 18:30:00,2026-11-10,Pending,,App,missing_quoted_price_pkr
+B002853,C01027,P0018,S016,FB Area,2025-08-20 12:15:00,2025-08-21,Completed,,AI Assistant,missing_quoted_price_pkr
+B002717,C00136,P0099,S011,Saddar,2025-08-11 15:15:00,2025-08-15,Pending,,Web,missing_quoted_price_pkr
+B006797,C99999,P0107,S008,Clifton,2026-08-06 10:00:00,2026-08-08,Completed,3470,App,orphan_customer_id
+B005957,C00633,P0060,S015,Malir,2026-06-12 11:00:00,2026-06-14,Completed,9999999,App,extreme_quoted_price_pkr_over_100000
+B000211,C99999,P0092,S006,FB Area,2025-01-20 10:15:00,2025-01-23,Cancelled,3660,Web,orphan_customer_id
+B002735,C00709,P0056,S013,Clifton,2025-08-12 17:15:00,2025-08-16,Completed,9999999,App,extreme_quoted_price_pkr_over_100000
+B003758,C00771,P0153,S014,Nazimabad,2025-11-15 19:45:00,2025-11-17,Cancelled,,App,missing_quoted_price_pkr
+B005273,C00238,P0076,S007,Malir,24/04/2026 18:45,2026-04-25,Completed,,App,missing_quoted_price_pkr
+B007965,C00677,P0104,S013,Gulistan-e-Johar,2026-11-19 10:00:00,2026-11-20,Completed,,Web,missing_quoted_price_pkr
+B006352,C00625,P0139,S003,Korangi,2026-07-10 08:00:00,2026-07-12,Completed,,App,missing_quoted_price_pkr
+B000421,C00555,P0020,S017,Lyari,2025-02-10 09:30:00,2025-02-13,Completed,,App,missing_quoted_price_pkr
+B000433,C01063,P0017,S004,Gulistan-e-Johar,2025-02-11 15:30:00,2025-02-11,In Progress,,App,missing_quoted_price_pkr
+B000572,C00408,P0102,S008,Malir,2025-02-27 17:00:00,2025-03-02,In Progress,,Web,missing_quoted_price_pkr
+B000650,C00907,P0166,S011,FB Area,2025-03-07 18:30:00,2025-03-10,Completed,,Web,missing_quoted_price_pkr
+B004018,C00257,P0043,S014,Saddar,2025-12-13 16:15:00,2025-12-13,Completed,,App,missing_quoted_price_pkr
+B006629,C00512,P0136,S004,Gulshan-e-Iqbal,2026-07-26 12:00:00,2026-07-27,Cancelled,,App,missing_quoted_price_pkr
+B006966,C99999,P0067,S009,Lyari,18/08/2026 17:30,2026-08-22,Pending,3270,AI Assistant,orphan_customer_id
+B005234,C00170,P0157,S017,Malir,2026-04-19 09:15:00,2026-04-22,Completed,,App,missing_quoted_price_pkr
+B004897,C00275,P0164,S007,DHA,2026-03-14 15:45:00,2026-03-18,Completed,,App,missing_quoted_price_pkr
+B007490,C00335,P0019,S012,FB Area,2026-10-01 15:30:00,2026-10-04,Pending,,Web,missing_quoted_price_pkr
+B001606,C99999,P0078,S002,Korangi,2025-05-29 08:30:00,2025-05-31,No-show,850,Web,orphan_customer_id
+B007367,C00510,P0149,S001,DHA,2026-09-20 16:45:00,2026-09-20,Completed,,App,missing_quoted_price_pkr
+B003844,C99999,P0167,S017,PECHS,2025-11-24 19:30:00,2025-11-26,No-show,14830,App,orphan_customer_id
+B007576,C00892,P0179,S002,FB Area,2026-10-11 11:15:00,2026-10-12,Cancelled,,AI Assistant,missing_quoted_price_pkr
+B005192,C00593,P0119,S012,Clifton,2026-04-13 18:00:00,2026-04-15,Completed,,Web,missing_quoted_price_pkr
+B000006,C00638,P0150,S007,Gulistan-e-Johar,2025-01-01 21:45:00,2025-01-03,Completed,,Web,missing_quoted_price_pkr
+B000153,C99999,P0035,S007,Malir,2025-01-13 11:00:00,2025-01-16,Completed,2330,App,orphan_customer_id
+B002214,C00129,P0071,S016,DHA,2025-07-08 20:15:00,2025-07-12,In Progress,,App,missing_quoted_price_pkr
+B003645,C00492,P0164,S007,DHA,2025-11-01 17:45:00,2025-11-02,No-show,,AI Assistant,missing_quoted_price_pkr
+B006305,C01004,P0096,S008,PECHS,2026-07-06 17:15:00,2026-07-09,Cancelled,,App,missing_quoted_price_pkr
+B001842,C01004,P0127,S011,PECHS,2025-06-14 14:30:00,2025-06-16,Completed,,AI Assistant,missing_quoted_price_pkr
+B003288,C00126,P0026,S010,DHA,2025-09-25 21:15:00,2025-09-29,Completed,,App,missing_quoted_price_pkr
+B001548,C00842,P0049,S015,PECHS,2025-05-24 10:15:00,2025-05-28,Pending,9999999,App,extreme_quoted_price_pkr_over_100000
+B001715,C00855,P0017,S004,DHA,2025-06-06 14:15:00,2025-06-07,Completed,,AI Assistant,missing_quoted_price_pkr
+B005498,C00087,P0171,S008,PECHS,2026-05-13 20:45:00,2026-05-15,No-show,,App,missing_quoted_price_pkr
+B005878,C00703,P0037,S002,Korangi,2026-06-07 13:00:00,2026-06-11,No-show,,App,missing_quoted_price_pkr
+B004543,C00024,P0060,S015,Gulistan-e-Johar,2026-02-06 10:45:00,2026-02-06,No-show,,App,missing_quoted_price_pkr
+B003836,C00617,P0047,S013,PECHS,2025-11-23 17:45:00,2025-11-27,No-show,,Web,missing_quoted_price_pkr
+B004251,C99999,P0153,S014,Gulshan-e-Iqbal,2026-01-06 14:45:00,2026-01-06,Completed,2520,App,orphan_customer_id
+B002578,C00962,P0162,S011,Gulistan-e-Johar,2025-08-02 13:00:00,2025-08-04,No-show,,App,missing_quoted_price_pkr
+B004906,C00355,P0074,S007,North Nazimabad,2026-03-14 21:00:00,2026-03-16,Completed,,AI Assistant,missing_quoted_price_pkr
+B007543,C00319,P0040,S014,Malir,2026-10-07 14:15:00,2026-10-08,Completed,,App,missing_quoted_price_pkr
+B001114,C01197,P0015,S005,Saddar,2025-04-24 10:15:00,2025-04-27,No-show,,App,missing_quoted_price_pkr
+B000596,C00401,P0086,S008,PECHS,2025-03-01 08:30:00,2025-03-04,In Progress,,Web,missing_quoted_price_pkr
+B004395,C00073,P0092,S006,FB Area,2026-01-21 12:15:00,2026-01-24,Cancelled,,AI Assistant,missing_quoted_price_pkr
+B002927,C00100,P0107,S008,Malir,2025-08-24 12:00:00,2025-08-27,No-show,-1,Web,negative_quoted_price_pkr
+B003264,C00211,P0095,S014,Malir,2025-09-22 16:30:00,2025-09-25,Pending,-1,Web,negative_quoted_price_pkr
+B005921,C01143,P0128,S007,Korangi,2026-06-09 19:15:00,2026-06-11,Completed,,App,missing_quoted_price_pkr
+B000605,C00253,P0125,S009,FB Area,2025-03-02 16:45:00,2025-03-03,Pending,,App,missing_quoted_price_pkr
+B007920,C00582,P0017,S004,North Nazimabad,2026-11-14 13:15:00,2026-11-15,Completed,,Web,missing_quoted_price_pkr
+B005465,C00294,P0156,S004,Nazimabad,2026-05-10 17:00:00,2026-05-14,Cancelled,,App,missing_quoted_price_pkr
+B002668,C00140,P0089,S016,Korangi,2025-08-08 17:15:00,2025-08-10,Completed,,App,missing_quoted_price_pkr

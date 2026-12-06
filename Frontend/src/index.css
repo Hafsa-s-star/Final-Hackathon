@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #19372c;
+  background: #f6f8f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  --display: "Georgia", "Times New Roman", serif;
+  --green-950: #12392d;
+  --green-800: #175642;
+  --green-700: #1c6b50;
+  --green-500: #48a982;
+  --green-100: #e5f1e9;
+  --ink: #19372c;
+  --muted: #82938a;
+  --line: #e8eee8;
+  --paper: #ffffff;
+  --canvas: #f6f8f4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100svh;
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid #79be9c88;
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #12392d;
+  background: #cce8d7;
+}
+
+#root {
+  min-height: 100svh;
+}

@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-06T10:04:31.113Z",
+  "source": "data\\source\\Sahulat_Data_Pack",
+  "status": "validated-dry-run",
+  "mode": "no database connection or writes performed",
+  "datasets": {
+    "customers.csv": 1200,
+    "services.csv": 17,
+    "providers.csv": 180,
+    "bookings.csv": 8073,
+    "payments.csv": 5088,
+    "reviews.csv": 2274,
+    "provider_availability.csv": 3166
+  }
+}

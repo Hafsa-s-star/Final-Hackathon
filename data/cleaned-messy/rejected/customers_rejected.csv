@@ -1,0 +1,26 @@
+customer_id,full_name,gender,email,phone,area,city,signup_date,preferred_language,rejection_reasons
+C00322,Rizwan Ahmed,M,rizwan.ahmed322@example.pk,0337-8833858,PECHS,KHI,2025-12-12,Roman Urdu,duplicate_customer_id
+C00637,Kiran Abbasi,F,kiran.abbasi637@example.pk,0316-7745043,Gulistan-e-Johar,Karachi,2025-09-16,Urdu,duplicate_customer_id
+C00229,Laiba Zaidi,F,laiba.zaidi229@example.pk,0302-5466602,DHA,Karachi,2026-04-12,Roman Urdu,duplicate_customer_id
+C00307,Rizwan Farooqui,M,rizwan.farooqui307@example.pk,0303-5242299,Gulshan-e-Iqbal,Karachi,2026-03-13,Roman Urdu,duplicate_customer_id
+C01034,Adeel Qureshi,M,adeel.qureshi1034@example.pk,0322-7746278,Nazimabad,Karachi,2025-01-19,Roman Urdu,duplicate_customer_id
+C00190,Imran Siddiqui,M,imran.siddiqui190@example.pk,0335-5763862,Saddar,Karachi,2025-05-15,Roman Urdu,duplicate_customer_id
+C01044,Bilal Shah,M,bilal.shah1044@example.pk,0317-7228086,North Nazimabad,Karachi,2025-05-08,English,duplicate_customer_id
+C00191,Hira Siddiqui,F,hira.siddiqui191@example.pk,0326-2511236,North Nazimabad,Karachi,2025-07-27,Roman Urdu,duplicate_customer_id
+C00221,Adeel Raza,M,adeel.raza221@example.pk,0301-3320274,MALIR,Karachi,2026-03-27,English,duplicate_customer_id;conflicting_duplicate_resolved_deterministically
+C01007,Kashif Farooqui,M,kashif.farooqui1007@example.pk,0318-2749039,FB Area,Karachi,2026-01-04,Urdu,duplicate_customer_id
+C00336,Bilal Siddiqui,M,bilal.siddiqui336@example.pk,0306-4018517,Malir,Karachi,2025-12-14,Roman Urdu,duplicate_customer_id
+C00569,Tariq Iqbal,M,tariq.iqbal569@example.pk,0314-2105669,Korangi,Karachi,2026-06-16,Roman Urdu,duplicate_customer_id
+C00315,Fahad Javed,M,fahad.javed315@example.pk,0345-6309841,Gulistan-e-Johar,Karachi,2025-12-14,Urdu,duplicate_customer_id
+C00538,Usman Raza,M,usman.raza538@example.pk,0306-2592903,Gulistan-e-Johar,Karachi,2025-11-28,Roman Urdu,duplicate_customer_id
+C00240,Iqra Hussain,F,iqra.hussain240@example.pk,0345-7736746,Gulshan-e-Iqbal,Karachi,2026-04-12,English,duplicate_customer_id
+C00818,Kiran Malik,F,kiran.malik818@example.pk,0338-4383725,FB Area,Karachi,2025-05-31,English,duplicate_customer_id
+C01084,Danish Qureshi,M,danish.qureshi1084@example.pk,0318-7367386,Gulshan-e-Iqbal,Karachi,2026-01-15,English,duplicate_customer_id
+C01093,Imran Javed,M,imran.javed1093@example.pk,0344-4926893,PECHS,Karachi,2025-08-13,English,duplicate_customer_id
+C00481,Areeba Iqbal,F,areeba.iqbal481@example.pk,0319-5086916,Gulshan-e-Iqbal,Karachi,2025-07-03,Urdu,duplicate_customer_id
+C00839,Tariq Baig,M,tariq.baig839@example.pk,0318-5499883,FB Area,Karachi,2026-03-05,English,duplicate_customer_id
+C00136,Sana Sheikh,F,sana.sheikh136@example.pk,0309-9849266,Saddar,Karachi,2025-06-01,Urdu,duplicate_customer_id
+C00684,Fahad Memon,M,,0321-6023352,Lyari,Karachi,2025-12-28,English,duplicate_customer_id
+C01147,Bilal Chaudhry,M,bilal.chaudhry1147@example.pk,0331-9689535,Lyari,Karachi,2025-12-13,English,duplicate_customer_id
+C00665,Danish Khan,M,,0319-5648680,Gulshan-e-Iqbal,Karachi,2025-01-23,Roman Urdu,duplicate_customer_id
+C00284,Saba Memon,F,saba.memon284@example.pk,0316-1580011,Lyari,Karachi,2026-03-14,Roman Urdu,duplicate_customer_id

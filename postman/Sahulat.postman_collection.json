@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "Sahulat API",
+    "description": "Dataset-backed Sahulat API. Register and verify each role before running its protected requests. In development, registration returns a verificationUrl; in production, use the verification email.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "customerEmail", "value": "" },
+    { "key": "customerPassword", "value": "replace-with-a-strong-password" },
+    { "key": "customerName", "value": "Hackathon Customer" },
+    { "key": "providerEmail", "value": "" },
+    { "key": "providerPassword", "value": "replace-with-a-strong-password" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "replace-with-a-strong-password" },
+    { "key": "adminInviteCode", "value": "" },
+    { "key": "verificationToken", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "quoteAmount", "value": "" },
+    { "key": "providerId", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "area", "value": "Clifton" },
+    { "key": "scheduledDate", "value": "" },
+    { "key": "slot", "value": "23:59" },
+    { "key": "idempotencyKey", "value": "hackathon-wallet-topup-1" }
+  ],
+  "item": [
+    {
+      "name": "Health and dataset directory",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('API is healthy', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "Dataset service catalogue", "request": { "method": "GET", "url": "{{baseUrl}}/services" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Only database services are returned', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().services).to.be.an('array'); });", "if (pm.response.code === 200 && pm.response.json().services.length) { const service = pm.response.json().services[0]; pm.collectionVariables.set('serviceId', service.service_id); pm.collectionVariables.set('quoteAmount', String(service.min_price_pkr)); }"] } }] },
+        { "name": "Provider directory filter", "request": { "method": "GET", "url": "{{baseUrl}}/providers?area={{area}}&serviceId={{serviceId}}&verified=true" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider data has no public contact fields', () => { pm.response.to.have.status(200); pm.response.json().providers.forEach((provider) => { pm.expect(provider).not.to.have.property('email'); pm.expect(provider).not.to.have.property('phone'); }); });", "if (pm.response.code === 200) { const provider = pm.response.json().providers.find((item) => item.verified); if (provider) pm.collectionVariables.set('providerId', provider.provider_id); }", "const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + 24 * 60 * 60 * 1000)); pm.collectionVariables.set('scheduledDate', date);"] } }] }
+      ]
+    },
+    {
+      "name": "Customer authentication",
+      "item": [
+        {
+          "name": "Register customer",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('customerEmail', `customer-${Date.now()}@example.test`);", "pm.collectionVariables.set('customerName', `Customer ${Date.now()}`);"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer account is created without a password leak', () => { pm.response.to.have.status(201); pm.expect(pm.response.json()).not.to.have.property('password'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('verificationToken', token); }"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"role\": \"customer\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Verify customer email (development token)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{verificationToken}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer email is verified and session cookie is set', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.emailVerified).to.eql(true); pm.expect(pm.response.json().user.role).to.eql('customer'); });"] } }]
+        },
+        {
+          "name": "Customer current session",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Authenticated customer identity is returned', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('customer'); });"] } }]
+        },
+        {
+          "name": "Invalid credentials return 401",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{customerEmail}}\",\n  \"password\": \"definitely-not-the-password\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invalid credentials are rejected', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "Customer cannot access admin endpoint",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer role is denied admin access', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Customer cannot export admin reports",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=customers&format=csv" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer role is denied admin report exports', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Invalid token returns 401 (run logged out)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer invalid.token.value" }, { "key": "Cookie", "value": "token=invalid.token.value" }], "url": "{{baseUrl}}/auth/me", "description": "Clear the Postman cookie jar for localhost before running this request so a previously valid session is not sent." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invalid JWT is rejected', () => pm.response.to.have.status(401));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Provider authentication and onboarding",
+      "item": [
+        {
+          "name": "Register provider account",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('providerEmail', `provider-${Date.now()}@example.test`);"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider account waits for email verification', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.emailVerified).to.eql(false); pm.expect(pm.response.json().user.role).to.eql('provider'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('providerVerificationToken', token); }"] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Provider {{$timestamp}}\",\n  \"email\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\",\n  \"role\": \"provider\"\n}" }, "url": "{{baseUrl}}/auth/register" }
+        },
+        {
+          "name": "Verify provider email",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{providerVerificationToken}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider email verification succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('provider'); });"] } }]
+        },
+        {
+          "name": "Provider cannot access admin endpoint",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider role is denied admin access', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Provider cannot export admin reports",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=customers&format=csv" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider role is denied admin report exports', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Apply as new provider (multipart)",
+          "request": {
+            "method": "POST",
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "applicationType", "value": "new_provider", "type": "text" },
+              { "key": "providerName", "value": "Hackathon Provider", "type": "text" },
+              { "key": "phone", "value": "+92 300 1234567", "type": "text" },
+              { "key": "yearsExperience", "value": "4", "type": "text" },
+              { "key": "areasServed", "value": "{{area}}", "type": "text" },
+              { "key": "serviceIds", "value": "{{serviceId}}", "type": "text" },
+              { "key": "documents", "type": "file", "src": "" }
+            ] },
+            "url": "{{baseUrl}}/provider/application"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider application is queued', () => { pm.response.to.have.status(202); pm.expect(pm.response.json().application.status).to.eql('pending'); });", "if (pm.response.code === 202) pm.collectionVariables.set('applicationId', pm.response.json().application._id);"] } }]
+        },
+        {
+          "name": "Provider summary before approval returns 403",
+          "request": { "method": "GET", "url": "{{baseUrl}}/provider/summary" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Unapproved provider cannot access provider dashboard data', () => pm.response.to.have.status(403));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Admin authentication and review",
+      "item": [
+        {
+          "name": "Admin registration without invite is denied",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Invalid Admin\",\n  \"email\": \"invalid-admin@example.test\",\n  \"password\": \"replace-with-a-strong-password\",\n  \"role\": \"admin\",\n  \"inviteCode\": \"wrong-code\"\n}" }, "url": "{{baseUrl}}/auth/register" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin creation requires the backend invite code', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Register invited admin",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('adminEmail', `admin-${Date.now()}@example.test`);"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invited admin account is created', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().user.role).to.eql('admin'); });", "const url = pm.response.json().verificationUrl; if (url) { const token = new URL(url).searchParams.get('verifyToken'); if (token) pm.collectionVariables.set('adminVerificationToken', token); }"] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Sahulat Admin {{$timestamp}}\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"role\": \"admin\",\n  \"inviteCode\": \"{{adminInviteCode}}\"\n}" }, "url": "{{baseUrl}}/auth/register" }
+        },
+        {
+          "name": "Verify admin email",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/verify-email?token={{adminVerificationToken}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin email verification succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('admin'); });"] } }]
+        },
+        { "name": "Admin overview", "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin dashboard includes dataset fraud labels', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().stats).to.have.property('bookings'); pm.expect(pm.response.json().stats.historicalPayments).to.eql(5088); pm.expect(pm.response.json().stats.flaggedHistoricalPayments).to.be.a('number'); });"] } }] },
+        { "name": "Pending provider applications", "request": { "method": "GET", "url": "{{baseUrl}}/admin/applications/pending" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin can view application queue', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().applications).to.be.an('array'); });"] } }] },
+        { "name": "Filter bookings by status, category, area and source", "request": { "method": "GET", "url": "{{baseUrl}}/admin/bookings?page=1&limit=10&status=Completed&category=Cleaning&area={{area}}&record_source=dataset" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Admin booking filter returns paginated historical records', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().bookings).to.be.an('array'); pm.expect(pm.response.json().pagination.page).to.eql(1); pm.response.json().bookings.forEach((booking) => pm.expect(booking.record_source).to.eql('dataset')); });"] } }] },
+        {
+          "name": "Approve provider application",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\",\n  \"decisionNote\": \"Documents reviewed\"\n}" }, "url": "{{baseUrl}}/admin/applications/{{applicationId}}/review" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Application review is persisted', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().application.status).to.eql('approved'); pm.expect(pm.response.json().application.reviewedAt).to.exist; });", "if (pm.response.code === 200 && pm.response.json().application.providerIds.length) pm.collectionVariables.set('providerId', pm.response.json().application.providerIds[0]);"] } }]
+        },
+        {
+          "name": "Report exports",
+          "item": [
+            { "name": "Customers CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=customers&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer CSV export includes report headers', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); pm.expect(pm.response.text()).to.include('report_generated_at'); });"] } }] },
+            { "name": "Customers PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=customers&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Providers CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=providers&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider CSV export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); });"] } }] },
+            { "name": "Providers PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=providers&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Services CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=services&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Service CSV export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); });"] } }] },
+            { "name": "Services PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=services&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Service PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Bookings CSV with filters", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=bookings&format=csv&from=2025-01-01&to=2026-11-30&area=Clifton&category=Home%20Services&status=Completed&record_source=dataset&search=B" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Filtered booking CSV export includes filter metadata', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('applied_filters'); pm.expect(pm.response.text()).to.include('Area: Clifton'); });"] } }] },
+            { "name": "Bookings PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=bookings&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Booking PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Payments CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=payments&format=csv&source=all" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Payment CSV separates dataset and application records', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('record_source'); pm.expect(pm.response.text()).to.include('amount_pkr'); });"] } }] },
+            { "name": "Payments PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=payments&format=pdf&source=all" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Payment PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Reviews CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=reviews&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Review CSV export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); });"] } }] },
+            { "name": "Reviews PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=reviews&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Review PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Availability CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=availability&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Availability CSV export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('provider_name'); pm.expect(pm.response.text()).to.include('slot'); });"] } }] },
+            { "name": "Availability PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=availability&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Availability PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Revenue CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=revenue&format=csv&from=2025-01-01&to=2026-11-30" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Revenue report preserves payment source and PKR formatting', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('record_source'); pm.expect(pm.response.text()).to.include('PKR'); });"] } }] },
+            { "name": "Revenue PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=revenue&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Revenue PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] },
+            { "name": "Data quality CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=data-quality&format=csv" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Data quality CSV contains cleaning audit metrics', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('corrected_values'); pm.expect(pm.response.text()).to.include('canonical relationship'); });"] } }] },
+            { "name": "Data quality PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/export?type=data-quality&format=pdf" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Data quality PDF export is downloadable', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"] } }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bookings and wallet",
+      "item": [
+        {
+          "name": "Login provider to publish availability",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Approved provider can log in before publishing availability', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.provider_ids).to.include(pm.collectionVariables.get('providerId')); });"] } }]
+        },
+        {
+          "name": "Publish a provider appointment slot",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"date\": \"{{scheduledDate}}\",\n  \"slots\": [\"{{slot}}\"]\n}" }, "url": "{{baseUrl}}/provider/{{providerId}}/availability" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider availability is saved', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().slots).to.include(pm.collectionVariables.get('slot')); });"] } }]
+        },
+        {
+          "name": "Check provider appointment slots",
+          "request": { "method": "GET", "url": "{{baseUrl}}/providers/{{providerId}}/availability?date={{scheduledDate}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Available provider slots are returned', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().slots).to.include(pm.collectionVariables.get('slot')); });"] } }]
+        },
+        {
+          "name": "Login customer for booking and wallet requests",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer login succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('customer'); });"] } }]
+        },
+        {
+          "name": "Create booking (customer)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"provider_id\": \"{{providerId}}\",\n  \"service_id\": \"{{serviceId}}\",\n  \"area\": \"{{area}}\",\n  \"service_address\": \"10 Main Street, {{area}}\",\n  \"scheduled_date\": \"{{scheduledDate}}\",\n  \"slot\": \"{{slot}}\",\n  \"notes\": \"Please call on arrival\"\n}" }, "url": "{{baseUrl}}/bookings" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Booking receives a tracking number and initial history', () => { pm.response.to.have.status(201); const booking = pm.response.json().booking; pm.expect(booking.booking_id).to.match(/^SH-\\d{4}-\\d{4,}$/); pm.expect(booking.status).to.eql('Requested'); pm.expect(booking.statusHistory[0].newStatus).to.eql('Requested'); pm.expect(booking.customer_id).to.be.a('string'); pm.expect(booking.provider_id).to.eql(pm.collectionVariables.get('providerId')); pm.expect(booking.service_id).to.eql(pm.collectionVariables.get('serviceId')); });", "if (pm.response.code === 201) pm.collectionVariables.set('bookingId', pm.response.json().booking.booking_id);"] } }]
+        },
+        { "name": "Customer booking list", "request": { "method": "GET", "url": "{{baseUrl}}/bookings?page=1&limit=10&search={{bookingId}}" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer sees own paginated booking records', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().bookings).to.be.an('array'); pm.expect(pm.response.json().pagination.page).to.eql(1); });"] } }] },
+        { "name": "Wallet balance and transactions", "request": { "method": "GET", "url": "{{baseUrl}}/wallet" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Wallet is account-scoped', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('balance'); });"] } }] },
+        {
+          "name": "Simulated wallet top-up",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }], "body": { "mode": "raw", "raw": "{\n  \"amount_pkr\": 100000\n}" }, "url": "{{baseUrl}}/wallet/top-up" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('idempotencyKey', `hackathon-topup-${Date.now()}`);"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Top-up persists a wallet transaction', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().transaction.type).to.eql('wallet_top_up'); });"] } }]
+        },
+        {
+          "name": "Retry same top-up key (no duplicate credit)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }], "body": { "mode": "raw", "raw": "{\n  \"amount_pkr\": 100000\n}" }, "url": "{{baseUrl}}/wallet/top-up" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Idempotent retry is replayed', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().replayed).to.eql(true); });"] } }]
+        },
+        {
+          "name": "Login provider for job lifecycle tests",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Approved provider login succeeds', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('provider'); });"] } }]
+        },
+        {
+          "name": "Provider cannot access customer wallet",
+          "request": { "method": "GET", "url": "{{baseUrl}}/wallet" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider role is denied wallet access', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "Provider accepts own booking",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"Accepted\"\n}" }, "url": "{{baseUrl}}/bookings/{{bookingId}}/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Assigned provider can accept an application booking', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().booking.status).to.eql('Accepted'); });"] } }]
+        },
+        {
+          "name": "Provider submits catalogue-range quote",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"quoted_price_pkr\": {{quoteAmount}}\n}" }, "url": "{{baseUrl}}/bookings/{{bookingId}}/quote" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider quote is stored', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().booking.amount).to.eql(Number(pm.collectionVariables.get('quoteAmount'))); });"] } }]
+        },
+        {
+          "name": "Login customer to confirm and pay",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer login succeeds', () => pm.response.to.have.status(200));"] } }]
+        },
+        { "name": "Customer confirms quote", "request": { "method": "POST", "url": "{{baseUrl}}/bookings/{{bookingId}}/quote/confirm" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Customer quote confirmation succeeds', () => pm.response.to.have.status(200));"] } }] },
+        {
+          "name": "Pay confirmed booking",
+          "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{paymentIdempotencyKey}}" }], "url": "{{baseUrl}}/wallet/pay/{{bookingId}}" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('paymentIdempotencyKey', `hackathon-payment-${Date.now()}`);"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Wallet payment creates a receipt', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().receiptNumber).to.match(/^SH-R-\\d{4}-\\d{6,}$/); });"] } }]
+        },
+        {
+          "name": "Retry payment with same key",
+          "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{paymentIdempotencyKey}}" }], "url": "{{baseUrl}}/wallet/pay/{{bookingId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Payment retry replays the original receipt without charging again', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().replayed).to.eql(true); });"] } }]
+        },
+        {
+          "name": "Reject second payment with a different key",
+          "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{duplicatePaymentKey}}" }], "url": "{{baseUrl}}/wallet/pay/{{bookingId}}" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('duplicatePaymentKey', `hackathon-payment-duplicate-${Date.now()}`);"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('A booking cannot be charged twice with a new key', () => pm.response.to.have.status(409));"] } }]
+        },
+        {
+          "name": "Login provider to complete job",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\"\n}" }, "url": "{{baseUrl}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Provider session can continue the booking', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Provider marks booking on the way",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"On the way\"\n}" }, "url": "{{baseUrl}}/bookings/{{bookingId}}/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Accepted booking advances to On the way', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().booking.status).to.eql('On the way'); });"] } }]
+        },
+        {
+          "name": "Provider starts the job",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"In Progress\"\n}" }, "url": "{{baseUrl}}/bookings/{{bookingId}}/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('On the way booking advances to In Progress', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().booking.status).to.eql('In Progress'); });"] } }]
+        },
+        {
+          "name": "Provider completes the job",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"Completed\"\n}" }, "url": "{{baseUrl}}/bookings/{{bookingId}}/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('In Progress booking completes', () => { pm.response.to.have.status(200); const booking = pm.response.json().booking; pm.expect(booking.status).to.eql('Completed'); pm.expect(booking.paymentStatus).to.eql('paid'); pm.expect(booking.statusHistory.map((entry) => entry.newStatus)).to.eql(['Requested', 'Accepted', 'On the way', 'In Progress', 'Completed']); });"] } }]
+        },
+        {
+          "name": "Notification history and unread count",
+          "request": { "method": "GET", "url": "{{baseUrl}}/notifications?page=1&limit=10" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Notification history is paginated and account-scoped', () => { pm.response.to.have.status(200); const data = pm.response.json(); pm.expect(data.notifications).to.be.an('array'); pm.expect(data.unreadCount).to.be.a('number'); pm.expect(data.pagination.page).to.eql(1); });", "const unread = pm.response.json().notifications.find((notification) => !notification.readAt); if (unread) pm.collectionVariables.set('notificationId', unread._id);"] } }]
+        },
+        {
+          "name": "Mark notification read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/{{notificationId}}/read" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Notification read state is saved', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().notification.readAt).to.exist; });"] } }]
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Mark-all-read is account-scoped', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().markedReadCount).to.be.a('number'); });"] } }]
+        }
+      ]
+    }
+  ]
+}

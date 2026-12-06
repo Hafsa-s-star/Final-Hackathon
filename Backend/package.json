@@ -1,0 +1,39 @@
+{
+  "name": "sahulat-api",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "data:clean": "node scripts/cleanMessyData.js",
+    "data:report": "node scripts/generateDataQualityReport.js",
+    "data:import": "node scripts/importCleanData.js",
+    "data:support-import": "node scripts/importSupportData.js",
+    "admin:seed": "node scripts/seedAdmin.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@imagekit/nodejs": "^7.15.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.2",
+    "dotenv": "^18.0.9",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.1.4",
+    "nodemon": "^3.1.14",
+    "pdfkit": "^0.21.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "socket.io-client": "^4.8.4"
+  }
+}

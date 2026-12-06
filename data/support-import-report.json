@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-06T10:08:50.935Z",
+  "source": "data/source/Sahulat_Data_Pack/clean",
+  "status": "validated-dry-run",
+  "mode": "no database connection or writes performed",
+  "sourceCounts": {
+    "customerRequests": 40,
+    "bookingLookup": 60
+  },
+  "validatedCounts": {
+    "customerRequests": 40,
+    "bookingLookup": 60
+  },
+  "linkedSupportRequests": 40,
+  "unlinkedSupportRequests": [],
+  "lookupMatchesToCanonicalBookings": 60,
+  "rejectedRecords": [],
+  "policy": {
+    "sourceFile": "clean/sahulat_policies_faq.md",
+    "imported": false,
+    "contentSha256": "959eb0ea556c17c63ef52fd0f599e8b4974fb5c067bcb0eda336ee1f86c2607a"
+  }
+}
