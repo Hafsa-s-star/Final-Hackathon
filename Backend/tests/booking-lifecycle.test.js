@@ -546,6 +546,17 @@ test("booking lifecycle preserves imported history and completes a new booking",
   assert.equal(paymentRetry.status, 200);
   assert.equal(paymentRetry.data.replayed, true);
   assert.equal(paymentRetry.data.publicTrackingUrl, booking.publicTrackingUrl);
+  const paidCancellation = await request(port, `/bookings/${bookingId}/status`, {
+    method: "PATCH",
+    cookie: customerCookie,
+    body: { status: "Cancelled" },
+  });
+  assert.equal(paidCancellation.status, 409);
+  assert.match(paidCancellation.data.message, /Paid bookings cannot be cancelled online/);
+  const afterCancellationAttempt = await Booking.findOne({ booking_id: bookingId }).lean();
+  assert.equal(afterCancellationAttempt.status, "Accepted");
+  assert.equal(afterCancellationAttempt.payment_status, "paid");
+  assert.equal(afterCancellationAttempt.slot_reserved, true);
   const duplicatePayment = await request(port, `/wallet/pay/${bookingId}`, {
     method: "POST",
     cookie: customerCookie,

@@ -594,6 +594,11 @@ async function updateBookingStatus(req, res, next) {
         error.status = 409;
         throw error;
       }
+      if (status === "Cancelled" && booking.payment_status === "paid") {
+        const error = new Error("Paid bookings cannot be cancelled online. Contact support to ask about refund eligibility.");
+        error.status = 409;
+        throw error;
+      }
       const previousStatus = booking.status;
       booking.status = status;
       if (status === "Cancelled") booking.slot_reserved = false;
