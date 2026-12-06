@@ -13,7 +13,9 @@ import realtimeRoutes from "./routes/realtime.routes.js";
 import connectDB from "./db/db.js";
 
 const app = express();
-const allowedOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
+const allowedOrigin = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
+  .trim()
+  .replace(/\/+$/, "");
 
 app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json({ limit: "16kb" }));
