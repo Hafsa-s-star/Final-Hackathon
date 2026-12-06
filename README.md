@@ -60,6 +60,24 @@ If MongoDB reports `getaddrinfo ENOTFOUND` for a cluster node, the application c
 
 Customer and provider profiles imported from the archive do not have passwords. Users register separate accounts; registration signs the new account in immediately and customer profiles are linked during registration. Providers complete their application after registering. Provider profiles are linked through an administrator-reviewed claim or created from an approved application. `npm.cmd run admin:seed` creates the requested `sahulat` / `sahulat@gmail.com` admin once, reads its password only from `ADMIN_SEED_PASSWORD`, and never resets an existing account. The seed script rejects weak passwords; the password `sahulat` is not embedded or accepted as a default. Additional admin registration remains invite-code protected.
 
+## Deploy to Vercel
+
+Deploy the frontend and API as **two Vercel projects** from this repository:
+
+1. Create the API project with **Root Directory** set to `Backend`. Vercel uses the Express app exported from `server.js`; API requests establish or reuse a MongoDB connection before reaching route handlers. Set these environment variables for Production:
+   - `MONGODB_URI`: the Atlas connection string for the database containing the imported records.
+   - `JWT_SECRET`: a private random value of at least 32 characters.
+   - `FRONTEND_ORIGIN`: the exact production frontend origin, such as `https://sahulat.example.com` (no trailing slash).
+   - `PUBLIC_APP_URL`: the same frontend origin, used to create public tracking and QR links.
+   - `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`: ImageKit credentials for provider verification documents.
+   - `ADMIN_INVITE_CODE`: a private invite code if admin registration is enabled.
+   Set `NODE_ENV=production` so session cookies are Secure and cross-origin compatible. The API health endpoint is `/api/health`.
+2. Create the frontend project with **Root Directory** set to `Frontend`. The included `Frontend/vercel.json` routes client-side React Router URLs back to `index.html`. Set `VITE_API_URL` to the deployed API origin ending in `/api`, for example `https://sahulat-api.vercel.app/api`, then deploy. Vite embeds this value at build time, so redeploy after changing it.
+3. Use frontend and API custom domains under the same registrable domain when possible (for example `app.example.com` and `api.example.com`). The API uses credentialed HTTP-only cookies; browsers may block cookies when the two Vercel default domains are treated as third-party sites. Keep `FRONTEND_ORIGIN` exact and do not use `*` with credentials.
+4. Import canonical/support data into the production MongoDB and run `npm.cmd run admin:seed` locally from `Backend/` with the production database URI and a strong `ADMIN_SEED_PASSWORD`. Do not seed or import data from a Vercel build. Enable MongoDB Atlas network access for the deployment and use a database user with only the required application permissions.
+
+The backend deployment uses `Backend/vercel.json` to allow up to 60 seconds for API requests and SSE streams. Serverless requests reuse a warm MongoDB connection; the browser's native EventSource reconnects when a function stream ends. Keep the generated `data/cleaning-report.json` and `data/cleaned-messy/` artifacts available to the backend deployment for the admin data-quality report and CSV downloads; these are repository files, not MongoDB records.
+
 ## Data and security decisions
 
 - Imported IDs remain string keys (`customer_id`, `service_id`, `provider_id`, `booking_id`, and so on). Mongoose collections use the original IDs as `_id`.
