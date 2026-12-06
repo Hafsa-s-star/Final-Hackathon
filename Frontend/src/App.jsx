@@ -132,21 +132,20 @@ function App() {
   }, [theme])
 
   useEffect(() => {
-    if (location.pathname.startsWith('/track/')) {
-      dispatch(setSessionChecked(true))
-      return undefined
-    }
+    if (checked || location.pathname.startsWith('/track/')) return undefined
     let active = true
     api.get('/auth/me')
       .then(({ data }) => {
         if (active) dispatch(setUser(data.user))
       })
-      .catch(() => { if (active) dispatch(clearSession()) })
+      .catch((error) => {
+        if (active && error.response?.status === 401) dispatch(clearSession())
+      })
       .finally(() => {
         if (active) dispatch(setSessionChecked(true))
       })
     return () => { active = false }
-  }, [dispatch, location.pathname])
+  }, [checked, dispatch, location.pathname])
 
   if (location.pathname.startsWith('/track/')) {
     return (
