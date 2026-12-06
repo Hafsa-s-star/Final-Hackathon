@@ -10,6 +10,7 @@ import reviewRoutes from "./routes/review.routes.js";
 import publicTrackingRoutes from "./routes/public-tracking.routes.js";
 import supportRoutes from "./routes/support.routes.js";
 import realtimeRoutes from "./routes/realtime.routes.js";
+import connectDB from "./db/db.js";
 
 const app = express();
 const allowedOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
@@ -25,6 +26,14 @@ app.use((req, res, next) => {
 });
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+});
 app.use("/api/public", publicTrackingRoutes);
 app.use("/api/realtime", realtimeRoutes);
 app.use("/api/support", supportRoutes);
